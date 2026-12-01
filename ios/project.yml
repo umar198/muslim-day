@@ -1,0 +1,43 @@
+# XcodeGen specification for Muslim Daily Planner (iOS).
+# Generate on macOS or in GitHub Actions CI:
+#   brew install xcodegen && cd ios && xcodegen generate
+name: MuslimDailyPlanner
+options:
+  bundleIdPrefix: com.muslimplanner
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  MuslimPlannerCore:
+    path: MuslimPlannerCore
+targets:
+  MuslimDailyPlanner:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    resources:
+      - path: Resources/reciter_mahdi.jpg
+      - path: Resources/Recitations
+        type: folder
+    dependencies:
+      - package: MuslimPlannerCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Muslim Planner
+        CFBundleDevelopmentRegion: ru
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.muslimplanner.ios
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.10"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"

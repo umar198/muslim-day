@@ -1,0 +1,38 @@
+{
+  "name": "Muslim Daily Planner",
+  "short_name": "Muslim Planner",
+  "description": "Ежедневник вокруг намазов и 43 суры Махди аш-Шишани",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#051B14",
+  "theme_color": "#073B2A",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

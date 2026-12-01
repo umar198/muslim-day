@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' https://media.quranify.pro; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Muslim Planner" />
+<meta name="description" content="Скачать Muslim Daily Planner (v1.0.1) для Android (.APK) и iPhone (iOS). Ежедневник вокруг 5 намазов и 43 суры Корана в чтении Махди аш-Шишани офлайн." />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./favicon.ico?v=3" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3" />
+<title>Muslim Daily Planner — Скачать для Android и iPhone</title>
+<style>
+  :root {
+    --bg: #050807;
+    --card: #121816;
+    --card-2: #18211E;
+    --border: rgba(255,255,255,0.10);
+    --text: #F5F5F7;
+    --sub: #A1A8A5;
+    --emerald: #32D74B;
+    --emerald-dark: #0B8457;
+    --gold: #D4A84B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(11,132,87,0.32), transparent 65%),
+      radial-gradient(600px 400px at 85% 20%, rgba(212,168,75,0.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    backdrop-filter: blur(18px); margin-bottom: 36px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 15px; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .badge-pill {
+    font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    background: rgba(50,215,75,0.14); color: var(--emerald); border: 1px solid rgba(50,215,75,0.28);
+  }
+
+  .hero {
+    display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 32px; align-items: center;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; text-align: left; }
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 46px); font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.08; margin-bottom: 16px;
+  }
+  .lead { font-size: 17px; color: var(--sub); margin-bottom: 24px; max-width: 560px; }
+
+  .cta-stack { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px 22px; border-radius: 16px; font-size: 15px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: none; transition: transform .15s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-android {
+    background: var(--emerald); color: #03200B;
+    box-shadow: 0 12px 32px rgba(50,215,75,0.25);
+  }
+  .btn-ios { background: #FFFFFF; color: #090D0B; }
+  .btn-web { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+  .btn-gold { background: linear-gradient(135deg, #E2B857, #B98928); color: #161003; }
+
+  .showcase-card {
+    background: linear-gradient(160deg, #102A20 0%, #091410 100%);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 28px;
+    padding: 24px; position: relative; overflow: hidden;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.5);
+  }
+  .app-icon-hero {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+    padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.10);
+  }
+  .app-icon-hero img {
+    width: 76px; height: 76px; border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55); border: 1px solid rgba(212,168,75,0.35);
+  }
+  .reciter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .reciter-row img { width: 48px; height: 48px; border-radius: 14px; object-fit: cover; border: 1.5px solid rgba(212,168,75,0.5); }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-box {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 11px 14px;
+  }
+  .stat-box strong { display: block; font-size: 19px; font-weight: 800; color: #fff; }
+  .stat-box span { font-size: 12px; color: var(--sub); }
+
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px;
+    margin-top: 12px;
+  }
+  .dl-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .dl-head { display: flex; align-items: center; justify-content: space-between; }
+  .os-tag {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 4px 10px; border-radius: 99px; background: var(--card-2); color: var(--sub);
+  }
+  .dl-card h2 { font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .dl-meta { font-size: 13px; color: var(--sub); }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #D5DBD8; }
+  .feature-list li::before { content: "✓ "; color: var(--emerald); font-weight: 800; }
+
+  .hash-box {
+    background: #0A0E0D; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; color: var(--sub); word-break: break-all;
+  }
+  .sub-links { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+  .sub-links a, .sub-links button {
+    color: var(--emerald); background: none; border: none; text-decoration: underline;
+    cursor: pointer; font-size: 13px; padding: 0;
+  }
+
+  .support-banner {
+    margin-top: 26px;
+    background: linear-gradient(135deg, rgba(212,168,75,0.14), rgba(11,132,87,0.16));
+    border: 1px solid rgba(212,168,75,0.34);
+    border-radius: 24px; padding: 24px 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #151C19; border: 1px solid rgba(255,255,255,0.15); border-radius: 26px;
+    max-width: 480px; width: 100%; padding: 26px;
+  }
+  .step-row {
+    display: flex; gap: 12px; align-items: flex-start; margin-top: 14px;
+    background: rgba(255,255,255,0.04); padding: 12px 14px; border-radius: 14px;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--emerald); color: #03200B;
+    font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img src="./icon-192.png?v=3" alt="Muslim Daily Planner" />
+        <span>Muslim Daily Planner</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge-pill">Релиз v1.0.1 · Защищённая сборка</span>
+        <button id="sharePortalBtn" style="background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">Поделиться ссылкой</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">✦ Намазы · Планы · Привычки · Коран офлайн</div>
+        <h1>Ежедневник мусульманина и 43 суры Махди аш-Шишани</h1>
+        <p class="lead">
+          Планируйте день вокруг пяти обязательных намазов, ведите задачи и трекер привычек, слушайте 30 коротких сур и суры до 20 минут в чтении <strong>Махди аш-Шишани (@mahldi_)</strong> — полностью без рекламы, трекеров и интернета.
+        </p>
+        <div class="cta-stack">
+          <a class="btn btn-android" href="https://gofile.io/d/3OU2TcNz" target="_blank" rel="noopener noreferrer">
+            <span>⬇ Скачать APK для Android</span>
+            <span style="font-size:12px;opacity:0.8;font-weight:600;">81.07 МБ</span>
+          </a>
+          <button class="btn btn-ios" id="openIosGuideBtn">
+            <span> Установить на iPhone</span>
+          </button>
+          <a class="btn btn-web" href="./app.html">
+            <span>▶ Открыть онлайн в браузере</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="showcase-card">
+        <div class="app-icon-hero">
+          <img src="./icon-512.png?v=3" alt="Фирменный ярлык Muslim Daily Planner" />
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--emerald);letter-spacing:0.04em;">ФИРМЕННЫЙ ЯРЛЫК v1.0.1</div>
+            <div style="font-size:19px;font-weight:800;">Muslim Daily Planner</div>
+            <div style="font-size:12px;color:var(--sub);">Android Adaptive · iOS Home Screen · PWA</div>
+          </div>
+        </div>
+        <div class="reciter-row">
+          <img src="./reciter_mahdi.jpg" alt="Махди аш-Шишани" />
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--gold);">ЧТЕЦ · مهدي الشيشاني</div>
+            <div style="font-size:16px;font-weight:700;">Махди аш-Шишани (@mahldi_)</div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box"><strong>43 суры</strong><span>30 коротких + 13 до 20 мин</span></div>
+          <div class="stat-box"><strong>100% офлайн</strong><span>Звук встроен в APK / iOS</span></div>
+          <div class="stat-box"><strong>5 намазов</strong><span>Ханафи и Шафии · Азан</span></div>
+          <div class="stat-box"><strong>Приватность</strong><span>Без ключей, трекеров и облака</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards-grid">
+      <!-- Android Card -->
+      <div class="dl-card">
+        <div>
+          <div class="dl-head">
+            <span class="os-tag">Android 8.0+ (API 26–37)</span>
+            <span style="font-size:12px;color:var(--emerald);font-weight:700;">Подписанный APK v2</span>
+          </div>
+          <h2>Android-версия (.APK)</h2>
+          <div class="dl-meta" style="margin:6px 0 14px;">Версия 1.0.1 (build 3) · Размер 81.07 МБ · <code>com.muslimplanner</code></div>
+          <ul class="feature-list">
+            <li>Новый адаптивный ярлык на главном экране и все 43 суры внутри APK</li>
+            <li>Защищённый сервис фонового аудио Media3 на экране блокировки</li>
+            <li>Точные уведомления о намазах, редактор планов и SHA-256 бэкапы</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a class="btn btn-android" style="width:100%;" href="https://gofile.io/d/3OU2TcNz" target="_blank" rel="noopener noreferrer">Скачать APK (81.07 МБ · Облако CDN)</a>
+          <div class="sub-links">
+            <a href="https://buzzheavier.com/urlp9kzr6jas" target="_blank" rel="noopener noreferrer">Резервное зеркало APK</a>
+            <span>·</span>
+            <button id="copyShaBtn">Скопировать SHA-256</button>
+          </div>
+          <div class="hash-box" title="Контрольная сумма SHA-256">SHA-256: 1a3644a1af2d47e70e08ec89c0a05b80fd58af52950c1380484ff69944c4990b</div>
+        </div>
+      </div>
+
+      <!-- iOS Card -->
+      <div class="dl-card">
+        <div>
+          <div class="dl-head">
+            <span class="os-tag">iOS 16+ · iPhone</span>
+            <span style="font-size:12px;color:var(--gold);font-weight:700;">Без App Store</span>
+          </div>
+          <h2>Версия для iPhone (iOS)</h2>
+          <div class="dl-meta" style="margin:6px 0 14px;">Версия 1.0.1 · <code>com.muslimplanner.ios</code> · С фирменной иконкой</div>
+          <ul class="feature-list">
+            <li><strong>За 10 секунд через Safari:</strong> полноэкранное iOS-приложение с новой золотой иконкой на экране «Домой»</li>
+            <li><strong>Нативный SwiftUI / Sideloadly Kit:</strong> пакет XcodeGen + AppIcon 1024px + GitHub Actions для сборки <code>.ipa</code></li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-ios" style="width:100%;" id="openIosGuideBtn2"> Установить на iPhone (инструкция)</button>
+          <div class="sub-links">
+            <a href="./app.html">Запустить iOS Web-App</a>
+            <span>·</span>
+            <a href="https://files.catbox.moe/spzlii.zip" target="_blank" rel="noopener noreferrer" download="MuslimDailyPlanner-v1.0.1-iOS-XcodeKit.zip">Скачать iOS Xcode/IPA Kit (937.2 КБ)</a>
+          </div>
+          <div class="hash-box">iOS Kit SHA-256: 4da087705b6e17efdea8758e5381cd959292cc1c0624972fe7c200154e5db08d</div>
+        </div>
+      </div>
+
+      <!-- Web / Desktop Card -->
+      <div class="dl-card">
+        <div>
+          <div class="dl-head">
+            <span class="os-tag">Браузер · ПК · Планшет</span>
+            <span style="font-size:12px;color:#60A5FA;font-weight:700;">Мгновенный запуск</span>
+          </div>
+          <h2>Онлайн-версия (PWA)</h2>
+          <div class="dl-meta" style="margin:6px 0 14px;">Работает на любом устройстве без скачивания</div>
+          <ul class="feature-list">
+            <li>Фирменный ярлык во вкладке браузера и при установке на рабочий стол</li>
+            <li>Расписание намазов для 9 городов (Бишкек, Ош, Грозный, Махачкала, Алматы, Москва, Казань, Мекка, Медина)</li>
+            <li>Добавление, редактирование и удаление планов с локальным хранением</li>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a class="btn btn-web" style="width:100%;border-color:rgba(255,255,255,0.22);" href="./app.html">Открыть приложение в браузере →</a>
+          <div class="hash-box" id="liveUrlBox">Ссылка портала загружается…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Author Support Section -->
+    <section class="support-banner">
+      <div style="max-width:600px;">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.05em;text-transform:uppercase;">💛 Поддержать автора проекта</div>
+        <div style="font-size:21px;font-weight:800;margin-top:4px;">Банк Компаньон · <span style="color:#fff;">+9969903300537</span></div>
+        <div style="font-size:14px;color:var(--sub);margin-top:4px;">
+          Приложение полностью бесплатное и без рекламы. Если оно приносит вам пользу, вы можете поддержать его дальнейшее развитие переводом по номеру реквизита.
+        </div>
+      </div>
+      <button class="btn btn-gold" id="copySupportPortalBtn">Скопировать +9969903300537</button>
+    </section>
+  </div>
+
+  <!-- iOS Install Modal -->
+  <div class="modal-bg" id="iosModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:20px;font-weight:800;"> Установка на iPhone с ярлыком</div>
+        <button id="closeIosModal" style="background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--sub);margin-top:6px;">
+        Установите полноэкранное приложение с новым фирменным ярлыком прямо из Safari за 3 шага:
+      </p>
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div style="font-size:14px;">Нажмите кнопку <strong>«Открыть iOS-приложение»</strong> ниже в браузере <strong>Safari</strong> на вашем iPhone.</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div style="font-size:14px;">Нажмите иконку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх внизу экрана Safari).</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div style="font-size:14px;">Выберите <strong>«На экран „Домой“» → «Добавить»</strong>. На экране появится изумрудно-золотой ярлык <strong>Muslim Planner</strong>!</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+        <a class="btn btn-ios" style="width:100%;" href="./app.html">Открыть iOS-приложение для установки →</a>
+        <a class="btn btn-web" style="width:100%;font-size:13px;padding:11px;" href="https://files.catbox.moe/spzlii.zip" target="_blank" rel="noopener noreferrer" download="MuslimDailyPlanner-v1.0.1-iOS-XcodeKit.zip">Для разработчиков: скачать архив iOS SwiftUI + сборщик .IPA (937.2 КБ)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const liveBox = document.getElementById("liveUrlBox");
+    liveBox.textContent = "Публичный адрес: " + window.location.origin;
+
+    const modal = document.getElementById("iosModal");
+    document.getElementById("openIosGuideBtn").onclick = () => modal.classList.add("open");
+    document.getElementById("openIosGuideBtn2").onclick = () => modal.classList.add("open");
+    document.getElementById("closeIosModal").onclick = () => modal.classList.remove("open");
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
+
+    document.getElementById("copyShaBtn").onclick = function() {
+      navigator.clipboard.writeText("1a3644a1af2d47e70e08ec89c0a05b80fd58af52950c1380484ff69944c4990b").then(() => {
+        this.textContent = "SHA-256 скопирован ✓";
+        setTimeout(() => this.textContent = "Скопировать SHA-256", 2000);
+      });
+    };
+
+    document.getElementById("copySupportPortalBtn").onclick = function() {
+      navigator.clipboard.writeText("+9969903300537").then(() => {
+        this.textContent = "Реквизит скопирован ✓";
+        setTimeout(() => this.textContent = "Скопировать +9969903300537", 2400);
+      });
+    };
+
+    document.getElementById("sharePortalBtn").onclick = function() {
+      const url = window.location.origin + window.location.pathname;
+      if (navigator.share) {
+        navigator.share({ title: "Muslim Daily Planner", text: "Скачать Muslim Daily Planner (Android APK и iPhone)", url }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(url).then(() => {
+          this.textContent = "Ссылка скопирована ✓";
+          setTimeout(() => this.textContent = "Поделиться ссылкой", 2000);
+        });
+      }
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
