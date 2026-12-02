@@ -1304,7 +1304,7 @@ function openBlockerModal() {
       openBlockerWarning(0);
     } else {
       try { localStorage.setItem("mdp_ios_blocker_locked", "1"); } catch(_) {}
-      window.location.href = "blocker-ios.mobileconfig";
+      window.location.href = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig";
       setTimeout(() => { modal.classList.remove("open"); render(); }, 600);
     }
   };

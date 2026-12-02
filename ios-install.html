@@ -10,7 +10,7 @@
 <link rel="shortcut icon" href="favicon.ico" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-<title>Установка на iPhone (iOS) — Muslim Daily Planner v1.1.3</title>
+<title>Установка на iPhone без ПК — Muslim Daily Planner v1.1.3</title>
 <style>
   :root { --bg:#050807; --card:#121816; --card-2:#18211E; --border:rgba(255,255,255,0.10); --text:#F5F5F7; --sub:#A1A8A5; --emerald:#32D74B; --gold:#D4A84B; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -28,9 +28,10 @@
   .card.featured { background:linear-gradient(155deg,rgba(11,132,87,0.22),rgba(18,24,22,0.96)); border-color:rgba(50,215,75,0.38); }
   .pill { display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
   .pill-green { background:rgba(50,215,75,0.16); color:var(--emerald); border:1px solid rgba(50,215,75,0.3); }
+  .pill-blue { background:rgba(96,165,250,0.16); color:#60A5FA; border:1px solid rgba(96,165,250,0.3); }
   .pill-gold { background:rgba(212,168,75,0.16); color:var(--gold); border:1px solid rgba(212,168,75,0.3); }
   h2 { font-size:22px; font-weight:800; margin-bottom:8px; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:14px 20px; border-radius:16px; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; border:none; transition:transform .15s; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:15px 20px; border-radius:16px; font-size:15.5px; font-weight:700; text-decoration:none; cursor:pointer; border:none; transition:transform .15s; }
   .btn:active { transform:scale(0.98); }
   .btn-ios { background:#FFFFFF; color:#090D0B; width:100%; }
   .btn-green { background:var(--emerald); color:#03200B; width:100%; }
@@ -38,8 +39,9 @@
   .btn-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:16px 0 18px; }
   .step { display:flex; gap:13px; align-items:flex-start; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:13px 15px; margin-top:10px; font-size:14.5px; }
   .num { width:28px; height:28px; border-radius:50%; background:var(--emerald); color:#03200B; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .num-blue { background:#60A5FA; color:#041326; }
   .num-gold { background:var(--gold); color:#1A1303; }
-  .note { font-size:13.5px; color:var(--sub); margin-top:12px; background:rgba(0,0,0,0.28); border-radius:14px; padding:12px 14px; border:1px solid rgba(255,255,255,0.07); }
+  .note { font-size:13.5px; color:var(--sub); margin-top:14px; background:rgba(0,0,0,0.28); border-radius:14px; padding:12px 14px; border:1px solid rgba(255,255,255,0.07); }
   code { background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; color:#E8F5E9; }
   .support { background:linear-gradient(135deg,rgba(212,168,75,0.14),rgba(11,132,87,0.14)); border:1px solid rgba(212,168,75,0.34); border-radius:20px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
 </style>
@@ -49,47 +51,47 @@
     <div class="topbar">
       <a class="brand" href="./index.html">
         <img src="icon-192.png" alt="Muslim Daily Planner" />
-        <span>Muslim Daily Planner · iOS</span>
+        <span>Muslim Daily Planner · Только iPhone</span>
       </a>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="top-link" href="./index.html">← Главная</a>
-        <a class="top-link" href="./app.html">Открыть онлайн</a>
+        <a class="top-link" href="./app.html">Открыть приложение</a>
       </div>
     </div>
 
-    <h1>Установка на iPhone (iOS)</h1>
+    <h1>Установка на iPhone без компьютера</h1>
     <p class="lead">
-      Полноценное приложение с золотым ярлыком на рабочем столе iPhone, полноэкранным режимом без рамок Safari, 5 намазами, 43 сурами Махди аш-Шишани, планами и разделом <strong>«Помощь мусульманам · Блокировщик»</strong>.
+      Нужен <strong>только один iPhone</strong> — без ПК, без кабелей и без App Store. Нажали → установили → пользуйтесь как обычным приложением с золотым ярлыком (5 намазов, 43 суры Махди аш-Шишани, планы и <strong>«Помощь мусульманам · Блокировщик»</strong>).
     </p>
 
     <div class="safari-alert">
       <strong>Важно:</strong> на iPhone открывайте эту страницу именно в браузере <strong>Safari</strong>. Если вы перешли из Telegram или WhatsApp — нажмите значок компаса Safari в правом нижнем углу экрана.
     </div>
 
-    <!-- Способ 1: Прямой 1-клик установщик iOS (.mobileconfig) -->
+    <!-- Способ 1: Прямой 1-клик установщик Apple (.mobileconfig с правильным MIME) -->
     <section class="card featured">
-      <span class="pill pill-green">Способ 1 · Рекомендуемый · Без ПК и бессрочно</span>
-      <h2>Прямая установка на iPhone (аналог установки по файлу)</h2>
+      <span class="pill pill-green">Способ 1 · Главный · Только iPhone · Бесплатно и бессрочно</span>
+      <h2>Скачал → Установил → Готово (прямой установщик Apple)</h2>
       <p style="font-size:14.5px;color:#D4DDD8;">
-        Официальный установочный профиль Apple <code>.mobileconfig</code> сам устанавливает приложение <strong>Muslim Planner</strong> прямо на рабочий стол iPhone с фирменным золотым ярлыком, на весь экран, без срока действия (не слетает через 7 дней) и без компьютера.
+        Официальный установочный файл Apple сразу вызывает системное окно iPhone — устанавливает <strong>Muslim Planner</strong> на рабочий стол с фирменным золотым ярлыком, на весь экран без рамок Safari и <strong>навсегда</strong> (не слетает через 7 дней).
       </p>
 
       <div class="btn-row">
-        <a class="btn btn-ios" href="MuslimDailyPlanner-iOS.mobileconfig" download="MuslimDailyPlanner-iOS.mobileconfig">
+        <a class="btn btn-ios" href="https://muslim-day-ios.nemio.workers.dev/MuslimDailyPlanner-iOS.mobileconfig">
           ⬇ Установить на iPhone (1 клик)
         </a>
-        <a class="btn btn-green" href="blocker-ios.mobileconfig" download="MuslimPlanner-Blocker-iOS.mobileconfig">
+        <a class="btn btn-green" href="https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig">
           🛡 Включить Блокировщик (iPhone)
         </a>
       </div>
 
       <div class="step">
         <div class="num">1</div>
-        <div>Нажмите белую кнопку <strong>«Установить на iPhone (1 клик)»</strong> в Safari → во всплывающем окне iPhone нажмите <strong>«Разрешить»</strong>, затем <strong>«Закрыть»</strong>.</div>
+        <div>Нажмите белую кнопку <strong>«Установить на iPhone (1 клик)»</strong> в Safari → iPhone сразу покажет окно <em>«Разрешить загрузку профиля конфигурации?»</em> → нажмите <strong>«Разрешить»</strong>, затем <strong>«Закрыть»</strong>.</div>
       </div>
       <div class="step">
         <div class="num">2</div>
-        <div>Откройте приложение <strong>«Настройки»</strong> на iPhone → в самом верху под вашим именем нажмите <strong>«Профиль загружен»</strong> (либо <em>Основные → Управление устройством</em>).</div>
+        <div>Откройте <strong>«Настройки»</strong> на iPhone → прямо под вашим именем нажмите <strong>«Профиль загружен»</strong> (или <em>Основные → Управление устройством</em>).</div>
       </div>
       <div class="step">
         <div class="num">3</div>
@@ -97,53 +99,62 @@
       </div>
       <div class="step">
         <div class="num">4</div>
-        <div>Вернитесь на главный экран — приложение <strong>«Muslim Planner»</strong> с изумрудно-золотым ярлыком уже установлено и готово к работе (как на Android).</div>
+        <div>Всё! На рабочем столе уже стоит приложение <strong>«Muslim Planner»</strong> с золотым ярлыком. Внутри откройте <strong>«Помощь мусульманам → Блокировщик»</strong>, чтобы активировать защиту (или нажмите зелёную кнопку выше).</div>
       </div>
 
       <div class="note">
-        <strong>Дополнительно внутри приложения:</strong><br/>
-        • <strong>Блокировщик</strong> включается внутри приложения в разделе «Помощь мусульманам» (или кнопкой «Включить Блокировщик» выше).<br/>
-        • <strong>Стоп TikTok, Reels и Shorts на iPhone:</strong> откройте <em>Настройки → Экранное время → Лимиты приложений → Добавить лимит</em> (TikTok, Instagram, YouTube) → поставьте <strong>1 мин</strong> и включите «Блокировка в конце лимита».<br/>
-        • <strong>Запасной вариант без профиля:</strong> откройте <a href="./app.html" style="color:var(--emerald);">app.html</a> в Safari → кнопка «Поделиться» (квадрат со стрелкой вверх) → <strong>«На экран „Домой“»</strong> → «Добавить».
+        <strong>Стоп TikTok, Reels и YouTube Shorts на одном iPhone:</strong> откройте <em>Настройки → Экранное время → Лимиты приложений → Добавить лимит</em> (TikTok, Instagram, YouTube) → поставьте <strong>1 мин</strong> и включите «Блокировка в конце лимита».
       </div>
     </section>
 
-    <!-- Способ 2: Нативный бинарный .IPA -->
+    <!-- Способ 2: Мгновенная установка через кнопку Safari (тоже без ПК) -->
     <section class="card">
-      <span class="pill pill-gold">Способ 2 · Нативный файл .IPA (точный аналог .APK)</span>
-      <h2>Установка нативного SwiftUI-приложения (.IPA)</h2>
+      <span class="pill pill-blue">Способ 2 · Запасной · Только iPhone · За 5 секунд</span>
+      <h2>Через кнопку «Поделиться» в Safari (без профиля)</h2>
       <p style="font-size:14.5px;color:var(--sub);">
-        В отличие от Android (<code>.apk</code>), Apple на уровне операционной системы iOS запрещает установку бинарных файлов <code>.ipa</code> напрямую из Safari без цифровой подписи Apple. Чтобы поставить нативный бинарный <code>.ipa</code> на iPhone, используйте бесплатный загрузчик <strong>Sideloadly</strong> (или <strong>AltStore / SideStore</strong>).
+        Если не хотите заходить в Настройки iPhone — поставьте приложение напрямую из Safari за 3 нажатия:
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-ghost" href="./app.html">▶ Открыть приложение в Safari</a>
+      </div>
+      <div class="step">
+        <div class="num num-blue">1</div>
+        <div>Нажмите <strong>«Открыть приложение в Safari»</strong> выше.</div>
+      </div>
+      <div class="step">
+        <div class="num num-blue">2</div>
+        <div>Внизу экрана нажмите кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх ↑) → прокрутите вниз и выберите <strong>«На экран „Домой“»</strong>.</div>
+      </div>
+      <div class="step">
+        <div class="num num-blue">3</div>
+        <div>Нажмите <strong>«Добавить»</strong> — приложение сразу появится на рабочем столе iPhone.</div>
+      </div>
+    </section>
+
+    <!-- Способ 3: Нативный .IPA без ПК -->
+    <section class="card">
+      <span class="pill pill-gold">Способ 3 · Если нужен нативный бинарный .IPA без ПК</span>
+      <h2>Официальная OTA-установка бинарного .IPA (только iPhone)</h2>
+      <p style="font-size:14.5px;color:var(--sub);">
+        Система iOS не запускает сырые <code>.ipa</code> без цифровой подписи Apple. Чтобы поставить именно бинарный <code>.ipa</code> на одном iPhone без ПК, в экосистеме Apple существуют два пути:
       </p>
 
-      <div class="btn-row">
+      <div class="step">
+        <div class="num num-gold">1</div>
+        <div><strong>Apple TestFlight (публичная ссылка):</strong> автор загружает сборку из нашего пакета <code>iOS XcodeKit v1.1.3</code> через аккаунт Apple Developer ($99/год) → все пользователи бесплатно устанавливают нативный <code>.ipa</code> в 1 нажатие на одном iPhone без ПК и без 7-дневного лимита.</div>
+      </div>
+      <div class="step">
+        <div class="num num-gold">2</div>
+        <div><strong>Прямая OTA-подпись на самом iPhone (<code>itms-services://</code>):</strong> установка подписанного <code>.ipa</code> прямо из Safari на одном iPhone без ПК через сервисы подписи сертификатов iOS (например, <strong>Signulous</strong>, <strong>KravaSign</strong> или <strong>ESign</strong> с личным сертификатом устройства).</div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:0;">
         <a class="btn btn-ghost" href="https://github.com/umar198/muslim-day/releases/download/v1.1.2/MuslimDailyPlanner-v1.1.3-iOS-XcodeKit.zip" download="MuslimDailyPlanner-v1.1.3-iOS-XcodeKit.zip">
-          📦 Скачать исходник iOS XcodeKit v1.1.3 (.zip)
+          📦 Исходник iOS XcodeKit v1.1.3 (.zip · 43 суры)
         </a>
         <a class="btn btn-ghost" href="https://github.com/umar198/muslim-day" target="_blank" rel="noopener noreferrer">
           💻 Открыть репозиторий GitHub
         </a>
-      </div>
-
-      <div class="step">
-        <div class="num num-gold">1</div>
-        <div><strong>Соберите файл <code>.ipa</code>:</strong> на Mac распакуйте <code>MuslimDailyPlanner-v1.1.3-iOS-XcodeKit.zip</code>, выполните <code>brew install xcodegen &amp;&amp; xcodegen generate</code> и соберите <code>.ipa</code> в Xcode (либо запустите бесплатную облачную сборку macOS в GitHub Actions).</div>
-      </div>
-      <div class="step">
-        <div class="num num-gold">2</div>
-        <div><strong>Установите <code>.ipa</code> на iPhone бесплатно через Sideloadly (Windows / Mac):</strong> скачайте <strong>Sideloadly</strong> с официального сайта <code>sideloadly.io</code>, подключите iPhone по кабелю USB, перетащите <code>.ipa</code> в окно программы, введите свой обычный Apple ID и нажмите <strong>Start</strong>.</div>
-      </div>
-      <div class="step">
-        <div class="num num-gold">3</div>
-        <div><strong>Разрешите запуск на iPhone:</strong> откройте <em>Настройки → Основные → Управление устройством</em> → нажмите на свой Apple ID → <strong>«Доверять»</strong>. Для iOS 16+ один раз включите <em>Настройки → Конфиденциальность и безопасность → Режим разработчика</em>.</div>
-      </div>
-      <div class="step">
-        <div class="num num-gold">4</div>
-        <div><strong>Автопродление подписи:</strong> для бесплатного Apple ID подпись действует 7 дней — включите <em>Wi-Fi Refresh</em> в Sideloadly (или установите через <strong>AltStore / SideStore</strong>), чтобы приложение продлевалось автоматически.</div>
-      </div>
-
-      <div class="note">
-        <strong>Способ 3 (App Store / TestFlight):</strong> единственный официальный способ Apple для 1-клик установки бинарного <code>.ipa</code> без ПК и без 7-дневного лимита — публикация сборки через аккаунт Apple Developer ($99/год) в <strong>TestFlight</strong> (публичная ссылка) или <strong>App Store</strong>.
       </div>
     </section>
 
