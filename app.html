@@ -1127,7 +1127,7 @@ function render() {
       <div class="row-item" id="copyAuthorBtn">
         <div style="flex:1;">
           <div style="font-size:16px;font-weight:600;">💛 Банк Компаньон</div>
-          <div style="font-size:13px;color:var(--sub);margin-top:2px;">+9969903300537 · Нажмите, чтобы скопировать</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:2px;">+996990300537 · Нажмите, чтобы скопировать</div>
         </div>
         <span id="copyAuthorBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
       </div>
@@ -1149,7 +1149,7 @@ function render() {
   document.getElementById("thDark").onclick = () => { state.theme = "dark"; render(); };
   document.getElementById("openBlockerSettingsBtn").onclick = openBlockerModal;
   document.getElementById("copyAuthorBtn").onclick = () => {
-    navigator.clipboard.writeText("+9969903300537").then(() => {
+    navigator.clipboard.writeText("+996990300537").then(() => {
       const b = document.getElementById("copyAuthorBadge");
       if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyAuthorBadge")) document.getElementById("copyAuthorBadge").textContent = "Скопировать"; }, 2200); }
     });

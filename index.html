@@ -159,7 +159,7 @@
             <span>·</span>
             <button id="copyShaBtn">Скопировать SHA-256</button>
           </div>
-          <div class="hash-box">SHA-256: 1712d411d152c06a4b48ce3e52033731c414115f1f984c47c3d48665a0152d8e</div>
+          <div class="hash-box">SHA-256: a79c761cef7d52b8fc74254cebf0348e0751a846b19da52f9f67c2f6d11e27ae</div>
         </div>
       </div>
 
@@ -206,10 +206,10 @@
     <section class="support-banner">
       <div style="max-width:600px;">
         <div style="font-size:12px;font-weight:700;color:var(--gold);letter-spacing:0.05em;text-transform:uppercase;">💛 Поддержать автора проекта</div>
-        <div style="font-size:21px;font-weight:800;margin-top:4px;">Банк Компаньон · <span style="color:#fff;">+9969903300537</span></div>
+        <div style="font-size:21px;font-weight:800;margin-top:4px;">Банк Компаньон · <span style="color:#fff;">+996990300537</span></div>
         <div style="font-size:14px;color:var(--sub);margin-top:4px;">Приложение полностью бесплатное, с открытым кодом и без рекламы. Поддержите его развитие переводом по номеру реквизита.</div>
       </div>
-      <button class="btn btn-gold" id="copySupportPortalBtn">Скопировать +9969903300537</button>
+      <button class="btn btn-gold" id="copySupportPortalBtn">Скопировать +996990300537</button>
     </section>
   </div>
 
@@ -238,10 +238,10 @@
     modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
 
     document.getElementById("copyShaBtn").onclick = function() {
-      navigator.clipboard.writeText("1712d411d152c06a4b48ce3e52033731c414115f1f984c47c3d48665a0152d8e").then(() => { this.textContent = "SHA-256 скопирован ✓"; setTimeout(() => this.textContent = "Скопировать SHA-256", 2000); });
+      navigator.clipboard.writeText("a79c761cef7d52b8fc74254cebf0348e0751a846b19da52f9f67c2f6d11e27ae").then(() => { this.textContent = "SHA-256 скопирован ✓"; setTimeout(() => this.textContent = "Скопировать SHA-256", 2000); });
     };
     document.getElementById("copySupportPortalBtn").onclick = function() {
-      navigator.clipboard.writeText("+9969903300537").then(() => { this.textContent = "Реквизит скопирован ✓"; setTimeout(() => this.textContent = "Скопировать +9969903300537", 2400); });
+      navigator.clipboard.writeText("+996990300537").then(() => { this.textContent = "Реквизит скопирован ✓"; setTimeout(() => this.textContent = "Скопировать +996990300537", 2400); });
     };
     document.getElementById("sharePortalBtn").onclick = function() {
       const url = "https://umar198.github.io/muslim-day/";
