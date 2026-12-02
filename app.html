@@ -16,12 +16,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' https://media.quranify.pro; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://media.quranify.pro; object-src 'none'; base-uri 'self';" />
 <title>Muslim Daily Planner</title>
 <style>
-  /* On a real iPhone, hide the simulator titanium frame and fill 100% of the iPhone screen natively */
-  @media (max-width: 500px) {
-    body { padding: 0 !important; background: #000 !important; }
+  /* On a real iPhone or when installed to Home Screen, hide simulator chrome and fill 100% natively */
+  @media (max-width: 540px), (display-mode: standalone) {
+    body { padding: 0 !important; background: var(--bg) !important; display: block !important; }
     .sim-bar, .hw-btn, .ios-statusbar, .dynamic-island, .home-indicator { display: none !important; }
     .iphone-chassis { width: 100vw !important; height: 100dvh !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
     .iphone-screen { border-radius: 0 !important; box-shadow: none !important; padding-top: env(safe-area-inset-top); }
+    .tabbar { padding-bottom: max(18px, env(safe-area-inset-bottom)) !important; }
   }
   :root {
     --bg: #F2F2F7;
@@ -493,7 +494,7 @@
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.1.2</span>
+  <span class="sim-badge">v1.1.3</span>
   <span><strong>Muslim Daily Planner</strong> · Намазы и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
@@ -832,8 +833,12 @@ function render() {
     let diffMin = next.totalMin - nowMin; if (diffMin <= 0) diffMin += 1440;
     const cd = diffMin >= 60 ? `через ${Math.floor(diffMin/60)} ч ${diffMin%60} мин` : `через ${diffMin} мин`;
 
+    const gregStr = new Intl.DateTimeFormat("ru-RU", { weekday:"long", day:"numeric", month:"long" }).format(now).toUpperCase();
+    let hijriStr = "";
+    try { hijriStr = " · " + new Intl.DateTimeFormat("ru-RU-u-ca-islamic-umalqura", { day:"numeric", month:"long", year:"numeric" }).format(now).toUpperCase(); } catch(_) {}
+
     root.innerHTML = `
-      <div class="eyebrow">ЧЕТВЕРГ, 26 НОЯБРЯ · 16 ДЖУМАДА АС-САНИ 1448 Г.Х.</div>
+      <div class="eyebrow">${gregStr}${hijriStr}</div>
       <div class="large-title">Сегодня</div>
       <div class="pill-loc" id="openCityBtn">
         <span style="color:var(--accent);">📍</span>
@@ -862,6 +867,16 @@ function render() {
           <div style="font-size:12px;opacity:0.8;margin-top:2px;">30 коротких сур и суры до 20 мин</div>
         </div>
         <button class="play-fab" id="quickPlayBtn">▶</button>
+      </div>
+
+      <div id="openShieldTodayBtn" style="margin-top:12px;border-radius:22px;padding:15px 16px;background:linear-gradient(135deg,#0A2E22,#13221D);color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer;border:0.8px solid rgba(255,255,255,0.14);">
+        <div style="width:42px;height:42px;border-radius:12px;background:rgba(50,215,75,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛡</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:10px;font-weight:700;color:#D4A84B;letter-spacing:0.04em;">ПОМОЩЬ МУСУЛЬМАНАМ</div>
+          <div style="font-size:16px;font-weight:700;margin-top:1px;">Блокировщик</div>
+          <div style="font-size:12px;opacity:0.76;">Стоп TikTok/Reels/Shorts и защита</div>
+        </div>
+        <span style="opacity:0.7;font-size:18px;">›</span>
       </div>
 
       <div class="sec-header"><h3>Расписание намазов</h3><span>Выполнено ${state.completedPrayers.size} из 5</span></div>
@@ -894,6 +909,7 @@ function render() {
     document.getElementById("openCityBtn").onclick = openCityModal;
     document.getElementById("quickPlayBtn").onclick = e => { e.stopPropagation(); playSurah(SURAHS[0], SURAHS.filter(s=>s.isShort)); };
     document.getElementById("goQuranCard").onclick = () => { state.tab = 1; render(); };
+    document.getElementById("openShieldTodayBtn").onclick = openBlockerModal;
     root.querySelectorAll("[data-prayer]").forEach(el => el.onclick = () => {
       const id = el.dataset.prayer;
       state.completedPrayers.has(id) ? state.completedPrayers.delete(id) : state.completedPrayers.add(id);
@@ -1085,18 +1101,18 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.2 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.3 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
     <div class="grouped-card">
-      <a href="safe-dns-ios.mobileconfig" download="MuslimPlanner-Blocker-iOS.mobileconfig" class="row-item" style="text-decoration:none;color:inherit;">
+      <div class="row-item" id="openBlockerSettingsBtn">
         <div style="flex:1;">
           <div style="font-size:16px;font-weight:600;">🔒 Блокировщик</div>
-          <div style="font-size:12px;color:var(--sub);margin-top:2px;">Включить на iPhone</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:2px;">${isBlockerLocked() ? "Включён и защищён от отключения ✓" : "Нажмите, чтобы открыть"}</div>
         </div>
-        <span style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:99px;">Включить</span>
-      </a>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:99px;">${isBlockerLocked() ? "Вкл ✓" : "Открыть"}</span>
+      </div>
     </div>
     <div class="sec-header"><h3>Оформление</h3></div>
     <div class="grouped-card" style="padding:14px 16px;">
@@ -1126,11 +1142,12 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.2 (Android · iOS · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.3 (Android · iOS · PWA)</span></div>
     </div>
   `;
   document.getElementById("thLight").onclick = () => { state.theme = "light"; render(); };
   document.getElementById("thDark").onclick = () => { state.theme = "dark"; render(); };
+  document.getElementById("openBlockerSettingsBtn").onclick = openBlockerModal;
   document.getElementById("copyAuthorBtn").onclick = () => {
     navigator.clipboard.writeText("+9969903300537").then(() => {
       const b = document.getElementById("copyAuthorBadge");
@@ -1205,6 +1222,92 @@ function openTaskEditor(existing) {
       render();
     };
   }
+}
+
+const BLOCKER_WARNINGS = [
+  {
+    title: "Побойся Аллаха!",
+    msg: "Остановись прямо сейчас. Разве ты не знаешь, что Всевышний Аллах видит тебя в этот самый миг?\n\n«…которые оберегают свои половые органы от всех, кроме своих жён… Поистине, преуспели верующие».",
+    src: "Священный Коран, Сура «Аль-Муъминун», 23:1–7",
+    final: false
+  },
+  {
+    title: "Побойся Аллаха!",
+    msg: "Не променивай вечный Рай и чистоту сердца на мгновенное наущение шайтана.\n\nПророк ﷺ сказал: «Тому, кто поручится мне за то, что между его челюстями (язык), и за то, что между его ногами (целомудрие), я поручусь за Рай».",
+    src: "Сахих аль-Бухари, № 6474",
+    final: false
+  },
+  {
+    title: "Побойся Аллаха!",
+    msg: "Вспомни День Суда, когда ничто не скроется от Аллаха.\n\nСреди семерых, кого Аллах укроет в Своей тени в День, когда не будет иной тени, будет человек, которого позвали к запретному, а он сказал: «Поистине, я боюсь Аллаха!»",
+    src: "Сахих аль-Бухари, № 660 · Сахих Муслим, № 1031",
+    final: false
+  },
+  {
+    title: "Побойся Аллаха! Отключение заблокировано",
+    msg: "Блокировщик невозможно отключить — эта защита остаётся включённой ради твоего блага.\n\n«Скажи верующим, чтобы они опускали свои взоры и оберегали свои половые органы. Так будет чище для них».\n\nПророк ﷺ сказал: «Что бы ты ни оставил ради Аллаха, Аллах обязательно заменит тебе это лучшим».",
+    src: "Коран, Сура «Ан-Нур», 24:30 · Муснад Ахмад, № 23074",
+    final: true
+  }
+];
+function isBlockerLocked() {
+  try { return localStorage.getItem("mdp_ios_blocker_locked") === "1"; } catch(_) { return false; }
+}
+function openBlockerWarning(stepIdx) {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  const w = BLOCKER_WARNINGS[stepIdx];
+  body.innerHTML = `
+    <div style="font-size:19px;font-weight:800;margin-bottom:10px;">${w.title}</div>
+    <div style="font-size:14px;line-height:1.5;white-space:pre-line;">${w.msg}</div>
+    <div style="font-size:12px;font-weight:700;color:#D4A84B;margin:12px 0 18px;">${w.src}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button id="bwKeep" style="width:100%;padding:13px;border-radius:13px;border:none;background:var(--accent);color:var(--accent-on);font-size:15px;font-weight:700;cursor:pointer;">${w.final ? "Оставить Блокировщик" : "Одуматься · Оставить"}</button>
+      ${w.final ? "" : `<button id="bwNext" style="width:100%;padding:10px;border-radius:12px;border:none;background:transparent;color:var(--sub);font-size:13px;cursor:pointer;">Продолжить (${stepIdx+1}/3)</button>`}
+    </div>
+  `;
+  modal.classList.add("open");
+  document.getElementById("bwKeep").onclick = () => modal.classList.remove("open");
+  const nextBtn = document.getElementById("bwNext");
+  if (nextBtn) nextBtn.onclick = () => openBlockerWarning(stepIdx + 1);
+}
+function openBlockerModal() {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  const active = isBlockerLocked();
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:#D4A84B;">ПОМОЩЬ МУСУЛЬМАНАМ</div>
+        <div style="font-size:20px;font-weight:800;">Блокировщик</div>
+      </div>
+      <button id="bmClose" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;">✕</button>
+    </div>
+    <div class="grouped-card" style="padding:14px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:16px;font-weight:700;">🔒 Блокировщик</div>
+          <div style="font-size:12px;color:${active ? "var(--accent)" : "var(--sub)"};margin-top:2px;">${active ? "Включён и защищён от отключения ✓" : "Нажмите, чтобы включить на iPhone"}</div>
+        </div>
+        <button id="bmToggle" style="padding:9px 14px;border-radius:12px;border:none;background:${active ? "rgba(50,215,75,0.18)" : "var(--accent)"};color:${active ? "var(--accent)" : "var(--accent-on)"};font-weight:700;font-size:13px;cursor:pointer;">${active ? "Вкл ✓" : "Включить"}</button>
+      </div>
+    </div>
+    <div class="grouped-card" style="padding:14px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px;">🚫 Стоп TikTok, Reels и YouTube Shorts</div>
+      <div style="font-size:12.5px;color:var(--sub);line-height:1.45;">На iPhone: откройте <strong>Настройки → Экранное время → Лимиты приложений → Добавить лимит</strong> (TikTok, Instagram, YouTube) → поставьте <strong>1 мин</strong> и включите «Блокировка в конце лимита».</div>
+    </div>
+  `;
+  modal.classList.add("open");
+  document.getElementById("bmClose").onclick = () => modal.classList.remove("open");
+  document.getElementById("bmToggle").onclick = () => {
+    if (isBlockerLocked()) {
+      openBlockerWarning(0);
+    } else {
+      try { localStorage.setItem("mdp_ios_blocker_locked", "1"); } catch(_) {}
+      window.location.href = "blocker-ios.mobileconfig";
+      setTimeout(() => { modal.classList.remove("open"); render(); }, 600);
+    }
+  };
 }
 
 function openCityModal() {

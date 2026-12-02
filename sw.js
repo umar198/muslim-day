@@ -1,8 +1,9 @@
-const CACHE_NAME = "muslim-planner-v7";
+const CACHE_NAME = "muslim-planner-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.html",
+  "./ios-install.html",
   "./manifest.webmanifest",
   "./favicon.ico",
   "./favicon-32.png",
