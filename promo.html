@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muslim Daily Planner v1.1.2 — Ежедневник, 43 суры и Блокировщик</title>
+<meta property="og:title" content="Muslim Daily Planner v1.1.2 — Ежедневник, 43 суры и Блокировщик" />
+<meta property="og:image" content="https://umar198.github.io/muslim-day/icon-512.png" />
+<link rel="shortcut icon" href="favicon.ico" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root { --bg:#060A08; --card:#111815; --border:rgba(255,255,255,0.11); --text:#F5F5F7; --sub:#9EA8A4; --green:#32D74B; --gold:#D4A84B; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; background:radial-gradient(900px 450px at 50% -10%, rgba(11,132,87,0.34), transparent 65%), var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif; line-height:1.55; padding:28px 18px 64px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .hero { background:linear-gradient(155deg,#102B21,#091410); border:1px solid rgba(255,255,255,0.14); border-radius:28px; padding:30px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .hero img { width:112px; height:112px; border-radius:26px; border:1px solid rgba(212,168,75,0.4); }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:14px; font-weight:700; font-size:14px; text-decoration:none; border:none; cursor:pointer; }
+  .btn-g { background:var(--green); color:#04200C; }
+  .btn-w { background:#fff; color:#0A0E0C; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:22px; margin-top:18px; }
+  pre { background:#090D0B; border:1px solid var(--border); border-radius:14px; padding:14px; white-space:pre-wrap; font-family:inherit; font-size:13.5px; color:#DCE3DF; }
+  .copy-btn { background:rgba(50,215,75,0.16); color:var(--green); border:1px solid rgba(50,215,75,0.3); padding:7px 14px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <img src="icon-512.png" alt="Muslim Daily Planner" />
+    <div style="flex:1;min-width:250px;">
+      <div style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;">✦ Open-Source Press-Kit · v1.1.2</div>
+      <h1 style="margin:6px 0 10px;">Muslim Daily Planner v1.1.2</h1>
+      <p style="color:var(--sub);font-size:15px;">Намазы, 43 суры Махди аш-Шишани офлайн, стоп TikTok/Reels/Shorts и Блокировщик.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <a class="btn btn-g" href="index.html">⬇ Портал скачивания (67.15 МБ)</a>
+        <a class="btn btn-w" href="app.html">▶ Открыть онлайн</a>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+      <h2>📢 Пост для Telegram / WhatsApp (RU)</h2>
+      <button class="copy-btn" data-copy="postRu">Скопировать пост</button>
+    </div>
+    <pre id="postRu">🌙 Muslim Daily Planner v1.1.2 — бесплатный open-source ежедневник мусульманина без рекламы!
+
+Что внутри:
+✅ 5 намазов (Ханафи / Шафии), планы и трекер привычек
+✅ 43 суры Корана (Махди аш-Шишани @mahldi_) встроены в APK — 100% офлайн
+🛡 Стоп TikTok, Instagram Reels и YouTube Shorts
+🔒 Встроенный Блокировщик
+✅ Без рекламы, подписок и слежки
+
+📲 Скачать Android APK (67.15 МБ) или установить на iPhone:
+👉 https://umar198.github.io/muslim-day/
+
+💻 Открытый код на GitHub:
+👉 https://github.com/umar198/muslim-day
+
+💛 Поддержать автора (Банк Компаньон): +9969903300537</pre>
+  </section>
+</div>
+<script>
+document.querySelectorAll("[data-copy]").forEach(btn => {
+  btn.onclick = () => {
+    navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent).then(() => {
+      const o = btn.textContent; btn.textContent = "Скопировано ✓"; setTimeout(() => btn.textContent = o, 2000);
+    });
+  };
+});
+</script>
+</body>
+</html>

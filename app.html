@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Muslim Planner" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="shortcut icon" href="favicon.ico" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' https://media.quranify.pro; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://media.quranify.pro; object-src 'none'; base-uri 'self';" />
+<title>Muslim Daily Planner</title>
+<style>
+  /* On a real iPhone, hide the simulator titanium frame and fill 100% of the iPhone screen natively */
+  @media (max-width: 500px) {
+    body { padding: 0 !important; background: #000 !important; }
+    .sim-bar, .hw-btn, .ios-statusbar, .dynamic-island, .home-indicator { display: none !important; }
+    .iphone-chassis { width: 100vw !important; height: 100dvh !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+    .iphone-screen { border-radius: 0 !important; box-shadow: none !important; padding-top: env(safe-area-inset-top); }
+  }
+  :root {
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --card-elev: #FFFFFF;
+    --surface-var: #E5E5EA;
+    --text: #111114;
+    --sub: #6C6C70;
+    --sep: rgba(60,60,67,0.16);
+    --border-rim: rgba(0,0,0,0.03);
+    --accent: #0B8457;
+    --accent-on: #FFFFFF;
+    --accent-soft: rgba(11,132,87,0.13);
+    --seg-track: #E5E5EA;
+    --seg-thumb: #FFFFFF;
+    --tabbar: rgba(255,255,255,0.96);
+    --gold: #D4A84B;
+    --night: #0B1F1A;
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --card: #1C1C1E;
+    --card-elev: #262629;
+    --surface-var: #2C2C2E;
+    --text: #F5F5F7;
+    --sub: #AEAEB2;
+    --sep: #38383A;
+    --border-rim: rgba(255,255,255,0.09);
+    --accent: #32D74B;
+    --accent-on: #00210B;
+    --accent-soft: rgba(50,215,75,0.16);
+    --seg-track: #2C2C2E;
+    --seg-thumb: #48484A;
+    --tabbar: #1C1C1E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 15%, #1e293b 0%, #090d16 75%);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    color: #f8fafc;
+  }
+  .sim-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(16px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .sim-badge {
+    background: #32D74B;
+    color: #03210b;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+  .sim-btn {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .sim-btn:active { transform: scale(0.95); }
+
+  /* iPhone 16 Pro Titanium Hardware Frame */
+  .iphone-chassis {
+    position: relative;
+    width: 413px;
+    height: 876px;
+    border-radius: 62px;
+    padding: 11px;
+    background: linear-gradient(145deg, #6b6c70 0%, #2c2d30 35%, #525357 70%, #232427 100%);
+    box-shadow:
+      0 35px 80px rgba(0,0,0,0.65),
+      inset 0 0 0 2px rgba(255,255,255,0.22),
+      inset 0 0 6px rgba(0,0,0,0.85);
+  }
+  .hw-btn {
+    position: absolute;
+    background: linear-gradient(180deg, #57585c, #2f3034);
+    border-radius: 2px;
+  }
+  .hw-action { left: -3px; top: 158px; width: 3px; height: 30px; }
+  .hw-vol-up { left: -3px; top: 208px; width: 3px; height: 54px; }
+  .hw-vol-dn { left: -3px; top: 274px; width: 3px; height: 54px; }
+  .hw-power  { right: -3px; top: 230px; width: 3px; height: 78px; }
+
+  .iphone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 52px;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 0 3px #000;
+    transition: background .25s, color .25s;
+  }
+
+  /* Status Bar + Dynamic Island */
+  .ios-statusbar {
+    height: 52px;
+    padding: 14px 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 122px;
+    height: 35px;
+    padding: 0 12px;
+    background: #000;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 40;
+    cursor: pointer;
+    transition: all .35s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .dynamic-island.playing {
+    min-width: 210px;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .di-art {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: none; align-items: center; justify-content: center;
+    color: #fff; font-size: 9px; font-family: Georgia, serif;
+  }
+  .dynamic-island.playing .di-art { display: flex; }
+  .di-title {
+    display: none; color: #fff; font-size: 11px; font-weight: 600;
+    max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dynamic-island.playing .di-title { display: block; }
+  .di-wave {
+    display: none; align-items: flex-end; gap: 2px; height: 13px;
+  }
+  .dynamic-island.playing .di-wave { display: flex; }
+  .di-wave span {
+    width: 2.5px; background: #32D74B; border-radius: 2px;
+    animation: eq 0.6s infinite ease-in-out alternate;
+  }
+  .di-wave span:nth-child(2) { animation-delay: .18s; background: #D4A84B; }
+  .di-wave span:nth-child(3) { animation-delay: .34s; }
+  @keyframes eq { from { height: 3px; } to { height: 13px; } }
+
+  /* Scrollable Screen Content */
+  .screen-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 16px 150px;
+    scrollbar-width: none;
+  }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--sub);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .large-title {
+    font-size: 33px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 2px 0 10px;
+  }
+  .sec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 20px 4px 8px;
+  }
+  .sec-header h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+  .sec-header span { font-size: 13px; color: var(--sub); }
+
+  .grouped-card {
+    background: var(--card);
+    border-radius: 20px;
+    border: 0.75px solid var(--border-rim);
+    overflow: hidden;
+  }
+  .hairline { height: 0.5px; background: var(--sep); margin-left: 56px; }
+
+  .pill-loc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 0.75px solid var(--border-rim);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+
+  /* Hero Cards */
+  .prayer-hero {
+    border-radius: 28px;
+    padding: 22px;
+    color: #fff;
+    min-height: 198px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 0.8px solid rgba(255,255,255,0.14);
+  }
+  .dots-pill {
+    display: flex; gap: 5px; background: rgba(255,255,255,0.18);
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .dots-pill i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.35); display: block; }
+  .dots-pill i.done { background: #32D74B; }
+
+  .spotlight-card {
+    margin-top: 12px;
+    border-radius: 24px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    background: #0B1F1A;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    border: 0.8px solid rgba(255,255,255,0.14);
+  }
+  .spotlight-bg {
+    position: absolute; inset: 0;
+    background: url("./reciter_mahdi.jpg") center/cover no-repeat;
+    opacity: 0.34;
+  }
+  .spotlight-grad {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(6,25,19,0.93), rgba(10,42,32,0.72));
+  }
+  .play-fab {
+    position: relative; z-index: 2;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #fff; color: #0B1F1A; border: none;
+    font-size: 17px; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .row-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+  .row-item:active { opacity: 0.72; }
+  .check-circle {
+    width: 23px; height: 23px; border-radius: 50%;
+    border: 1.8px solid var(--sub);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 12px; font-weight: 800;
+  }
+  .check-circle.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-on);
+  }
+
+  /* Quran Showcase */
+  .quran-hero {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    padding: 22px;
+    color: #fff;
+    background: #0B1F1A;
+    border: 0.8px solid rgba(255,255,255,0.14);
+  }
+  .quran-hero-img {
+    position: absolute; inset: 0;
+    background: url("./reciter_mahdi.jpg") center/cover no-repeat;
+    opacity: 0.38;
+  }
+  .quran-hero-mask {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(6,26,20,0.45), rgba(6,20,16,0.95));
+  }
+  .hero-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .hero-btn {
+    flex: 1; padding: 12px; border-radius: 13px; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .hero-btn.primary { background: #fff; color: #0B1F1A; }
+  .hero-btn.glass { background: rgba(255,255,255,0.18); color: #fff; }
+
+  .carousel {
+    display: flex; gap: 11px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar { display: none; }
+  .feat-card {
+    min-width: 144px; height: 160px; border-radius: 20px; padding: 14px;
+    color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-var);
+    border-radius: 11px; padding: 9px 12px; margin-top: 14px;
+  }
+  .search-box input {
+    border: none; background: transparent; color: var(--text);
+    font-size: 14px; width: 100%; outline: none;
+  }
+
+  .segmented {
+    display: flex; background: var(--seg-track);
+    padding: 2px; border-radius: 10px; margin: 12px 0;
+  }
+  .segmented button {
+    flex: 1; border: none; background: transparent; color: var(--sub);
+    padding: 7px 4px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .segmented button.active {
+    background: var(--seg-thumb);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  .surah-art {
+    width: 44px; height: 44px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; font-size: 14px; flex-shrink: 0;
+  }
+
+  /* Floating MiniPlayer + iOS TabBar */
+  .bottom-stack {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    z-index: 25;
+  }
+  .mini-player {
+    margin: 0 10px 8px;
+    background: var(--card-elev);
+    border: 0.8px solid var(--border-rim);
+    border-radius: 17px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .mini-inner {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  }
+  .mini-prog { height: 2.5px; background: var(--surface-var); }
+  .mini-prog > div { height: 100%; background: var(--accent); width: 0%; transition: width .25s linear; }
+
+  .tabbar {
+    background: var(--tabbar);
+    border-top: 0.5px solid var(--sep);
+    display: flex;
+    padding: 6px 4px 22px;
+  }
+  .tab-btn {
+    flex: 1; border: none; background: transparent;
+    color: var(--sub); display: flex; flex-direction: column;
+    align-items: center; gap: 3px; font-size: 10px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-btn svg { width: 22px; height: 22px; }
+
+  .home-indicator {
+    position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; border-radius: 99px;
+    background: var(--text); opacity: 0.28; z-index: 60; pointer-events: none;
+  }
+
+  /* Full Screen iOS Sheet Player */
+  .full-player {
+    position: absolute; inset: 0; z-index: 50;
+    padding: 52px 26px 34px;
+    color: #fff;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transform: translateY(100%);
+    transition: transform .36s cubic-bezier(.22,1,.36,1);
+  }
+  .full-player.open { transform: translateY(0); }
+  .sheet-grabber {
+    width: 40px; height: 5px; border-radius: 99px;
+    background: rgba(255,255,255,0.38); margin: 0 auto 8px; cursor: pointer;
+  }
+  .fp-art {
+    width: 100%; aspect-ratio: 1/1; border-radius: 26px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+    transition: transform .35s cubic-bezier(.22,1,.36,1);
+    position: relative; overflow: hidden;
+  }
+  .fp-art.paused { transform: scale(0.88); }
+  .ios-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 5px; border-radius: 99px;
+    background: rgba(255,255,255,0.26); outline: none; cursor: pointer;
+  }
+  .ios-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .fp-controls {
+    display: flex; align-items: center; justify-content: space-between; padding: 4px 6px;
+  }
+  .fp-icon-btn {
+    background: transparent; border: none; color: #fff; cursor: pointer;
+    font-size: 22px; padding: 8px;
+  }
+  .fp-play-btn {
+    background: transparent; border: none; color: #fff; cursor: pointer;
+    font-size: 46px; line-height: 1;
+  }
+  .chip-btn {
+    background: rgba(255,255,255,0.1); border: none; color: rgba(255,255,255,0.75);
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn.active { background: rgba(255,255,255,0.25); color: #fff; }
+
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 45; display: none; align-items: flex-end;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-height: 72%; background: var(--card-elev);
+    border-radius: 26px 26px 0 0; padding: 18px 16px 34px; overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="sim-bar">
+  <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
+  <span class="sim-badge">v1.1.2</span>
+  <span><strong>Muslim Daily Planner</strong> · Намазы и 43 суры</span>
+  <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
+  <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
+</div>
+
+<div class="iphone-chassis">
+  <div class="hw-btn hw-action"></div>
+  <div class="hw-btn hw-vol-up"></div>
+  <div class="hw-btn hw-vol-dn"></div>
+  <div class="hw-btn hw-power"></div>
+
+  <div class="iphone-screen" id="iphoneScreen" data-theme="dark">
+    <div class="dynamic-island" id="dynamicIsland" title="Открыть плеер">
+      <div class="di-art" id="diArt">يس</div>
+      <div class="di-title" id="diTitle">Махди аш-Шишани</div>
+      <div class="di-wave"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="ios-statusbar">
+      <span id="statusClock">9:41</span>
+      <span style="display:flex;align-items:center;gap:5px;font-size:12px;">
+        <span>5G</span>
+        <span>▮▮▮</span>
+        <span>100%</span>
+      </span>
+    </div>
+
+    <div class="screen-scroll" id="screenContent"></div>
+
+    <div class="bottom-stack">
+      <div class="mini-player" id="miniPlayer" style="display:none;">
+        <div class="mini-inner">
+          <div class="surah-art" id="mpArt" style="width:40px;height:40px;font-size:12px;font-family:Georgia,serif;"></div>
+          <div style="flex:1;min-width:0;" id="mpExpandArea">
+            <div id="mpTitle" style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="mpSub" style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          </div>
+          <button id="mpPlayBtn" style="background:none;border:none;color:var(--text);font-size:20px;padding:6px;cursor:pointer;">▶</button>
+          <button id="mpNextBtn" style="background:none;border:none;color:var(--text);font-size:17px;padding:6px;cursor:pointer;">⏭</button>
+        </div>
+        <div class="mini-prog"><div id="mpBar"></div></div>
+      </div>
+
+      <div class="tabbar">
+        <button class="tab-btn active" data-tab="0">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Сегодня</span>
+        </button>
+        <button class="tab-btn" data-tab="1">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5zm16 0A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5z"/></svg>
+          <span>Коран</span>
+        </button>
+        <button class="tab-btn" data-tab="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Планы</span>
+        </button>
+        <button class="tab-btn" data-tab="3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Привычки</span>
+        </button>
+        <button class="tab-btn" data-tab="4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+          <span>Настройки</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full Player iOS Sheet -->
+    <div class="full-player" id="fullPlayer">
+      <div>
+        <div class="sheet-grabber" id="fpClose"></div>
+      </div>
+      <div class="fp-art" id="fpArt">
+        <div id="fpNameAr" style="font-size:48px;font-family:Georgia,serif;">الفاتحة</div>
+        <div id="fpMeta" style="font-size:12px;font-weight:700;color:#D4A84B;margin-top:8px;">СУРА 1 · 7 АЯТОВ</div>
+        <div id="fpMeaning" style="font-size:14px;opacity:0.82;margin-top:4px;">Открывающая</div>
+      </div>
+      <div>
+        <div id="fpNameRu" style="font-size:23px;font-weight:700;">Аль-Фатиха</div>
+        <div style="font-size:16px;opacity:0.68;margin-top:2px;">Махди аш-Шишани</div>
+      </div>
+      <div>
+        <input type="range" min="0" max="1000" value="0" class="ios-slider" id="fpScrubber" />
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.65;margin-top:5px;">
+          <span id="fpElapsed">0:00</span>
+          <span id="fpRemain">-0:51</span>
+        </div>
+      </div>
+      <div class="fp-controls">
+        <button class="fp-icon-btn" id="fpBack10">↺10</button>
+        <button class="fp-icon-btn" id="fpPrev">⏮</button>
+        <button class="fp-play-btn" id="fpPlayPause">⏸</button>
+        <button class="fp-icon-btn" id="fpNext">⏭</button>
+        <button class="fp-icon-btn" id="fpFwd10">10↻</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="opacity:0.6;font-size:13px;">🔈</span>
+        <input type="range" min="0" max="100" value="95" class="ios-slider" id="fpVolume" />
+        <span style="opacity:0.6;font-size:13px;">🔊</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <button class="chip-btn" id="fpShuffle">⇄ Перемешать</button>
+        <button class="chip-btn" id="fpSpeed">1× Скорость</button>
+        <button class="chip-btn" id="fpRepeat">↻ Повтор</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="cityModal">
+      <div class="modal-sheet" id="cityModalBody"></div>
+    </div>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<audio id="audioEngine" preload="auto"></audio>
+
+<script>
+const QF_IDS = {1:11161,32:14353,36:11713,52:11164,55:11165,56:11166,57:11717,59:11168,60:16461,61:11170,62:11171,63:11172,64:11173,67:11174,68:11175,69:11176,70:11177,76:11179,78:11180,79:11181,80:11182,81:11183,82:11184,83:11185,85:11186,86:12097,87:11187,91:11188,93:11189,94:11190,95:11191,97:11192,98:11193,99:11194,100:11195,102:11196,107:11197,109:11198,110:11199,112:11200,113:12129,114:11201};
+const SURAHS = [
+  [1,"Аль-Фатиха","Открывающая","الفاتحة",7,51,true],
+  [32,"Ас-Саджда","Земной поклон","السجدة",30,581,false],
+  [36,"Я-Син","Сердце Корана","يس",83,1020,false],
+  [52,"Ат-Тур","Гора","الطور",49,528,false],
+  [55,"Ар-Рахман","Милостивый","الرحمن",78,731,false],
+  [56,"Аль-Ваки‘а","Неотвратимое событие","الواقعة",96,763,false],
+  [57,"Аль-Хадид","Железо","الحديد",29,233,false],
+  [58,"Аль-Муджадаля","Препирающаяся","المجادلة",22,644,false],
+  [59,"Аль-Хашр","Сбор","الحشر",24,627,false],
+  [60,"Аль-Мумтахана","Испытуемая","الممتحنة",13,527,false],
+  [61,"Ас-Сафф","Ряды","الصف",14,321,true],
+  [62,"Аль-Джуму‘а","Пятница","الجمعة",11,233,true],
+  [63,"Аль-Мунафикун","Лицемеры","المنافقون",11,298,true],
+  [64,"Ат-Тагабун","Взаимное обделение","التغابن",18,337,true],
+  [67,"Аль-Мульк","Власть","الملك",30,459,false],
+  [68,"Аль-Калям","Письменная трость","القلم",52,469,false],
+  [69,"Аль-Хакка","Неизбежное","الحاقة",52,474,false],
+  [70,"Аль-Ма‘аридж","Ступени","المعارج",44,328,false],
+  [76,"Аль-Инсан","Человек","الإنسان",31,379,true],
+  [78,"Ан-Наба","Великая весть","النبأ",40,322,true],
+  [79,"Ан-Нази‘ат","Вырывающие","النازعات",46,295,true],
+  [80,"‘Абаса","Нахмурился","عبس",42,212,true],
+  [81,"Ат-Таквир","Скручивание","التكوير",29,154,true],
+  [82,"Аль-Инфитар","Раскалывание","الانفطار",19,156,true],
+  [83,"Аль-Мутаффифин","Обвешивающие","المطففين",36,285,true],
+  [85,"Аль-Бурудж","Созвездия","البروج",22,157,true],
+  [86,"Ат-Тарик","Ночной путник","الطارق",17,85,true],
+  [87,"Аль-А‘ля","Высочайший","الأعلى",19,98,true],
+  [91,"Аш-Шамс","Солнце","الشمس",15,109,true],
+  [93,"Ад-Духа","Утро","الضحى",11,53,true],
+  [94,"Аш-Шарх","Раскрытие","الشرح",8,36,true],
+  [95,"Ат-Тин","Смоковница","التين",8,58,true],
+  [97,"Аль-Кадр","Предопределение","القدر",5,33,true],
+  [98,"Аль-Баййина","Ясное знамение","البينة",8,126,true],
+  [99,"Аз-Зальзаля","Землетрясение","الزلزلة",8,55,true],
+  [100,"Аль-‘Адийат","Скачущие","العاديات",11,70,true],
+  [102,"Ат-Такасур","Приумножение","التكاثر",8,43,true],
+  [107,"Аль-Ма‘ун","Мелочь","الماعون",7,40,true],
+  [109,"Аль-Кафирун","Неверующие","الكافرون",6,38,true],
+  [110,"Ан-Наср","Помощь","النصر",3,26,true],
+  [112,"Аль-Ихляс","Искренность","الإخلاص",4,14,true],
+  [113,"Аль-Фаляк","Рассвет","الفلق",5,26,true],
+  [114,"Ан-Нас","Люди","الناس",6,45,true]
+].map(([num,ru,meaning,ar,ayahs,sec,isShort]) => ({num,ru,meaning,ar,ayahs,sec,isShort}));
+
+const CITIES = [
+  {name:"Бишкек", lat:42.8746, lon:74.5698, tz:6},
+  {name:"Ош", lat:40.5140, lon:72.8161, tz:6},
+  {name:"Грозный", lat:43.3178, lon:45.6949, tz:3},
+  {name:"Махачкала", lat:42.9849, lon:47.5047, tz:3},
+  {name:"Алматы", lat:43.2389, lon:76.8897, tz:5},
+  {name:"Москва", lat:55.7558, lon:37.6173, tz:3},
+  {name:"Казань", lat:55.7963, lon:49.1088, tz:3},
+  {name:"Мекка", lat:21.3891, lon:39.8579, tz:3},
+  {name:"Медина", lat:24.5247, lon:39.5692, tz:3}
+];
+
+const state = {
+  tab: 0,
+  theme: "dark",
+  city: CITIES[0],
+  asrShadow: 2,
+  completedPrayers: new Set(),
+  quranFilter: 1,
+  quranQuery: "",
+  tasks: [{id:1, title:"Утренний и вечерний азкар", done:false}, {id:2, title:"Чтение суры Аль-Мульк перед сном", done:false}],
+  habits: [{id:1, title:"Чтение Корана · 15 минут", sub:"Ежедневная связь с Книгой Аллаха", done:true}, {id:2, title:"Утренний и вечерний зикр", sub:"После Фаджра и Асра", done:false}],
+  notif: true,
+  queue: SURAHS.filter(s => s.isShort),
+  current: null,
+  playing: false,
+  shuffle: false,
+  repeat: false,
+  speed: 1.0
+};
+
+const audio = document.getElementById("audioEngine");
+audio.volume = 0.95;
+
+function surahGrad(n) {
+  const h1 = (150 + n * 23) % 360, h2 = (190 + n * 23) % 360;
+  return `linear-gradient(135deg, hsl(${h1},50%,44%), hsl(${h2},65%,20%))`;
+}
+function fmtSec(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const m = Math.floor(s / 60), sec = String(s % 60).padStart(2,"0");
+  return `${m}:${sec}`;
+}
+
+// Astronomical prayer calculation matching PrayerCalculator.swift
+function calcPrayers(city, shadowFactor) {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  let yy = y, mm = m; if (mm <= 2) { yy -= 1; mm += 12; }
+  const A = Math.floor(yy/100), B = 2 - A + Math.floor(A/4);
+  const jd = Math.floor(365.25*(yy+4716)) + Math.floor(30.6001*(mm+1)) + d + B - 1524.5;
+  const D = jd - 2451545.0 + 0.5;
+  const rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
+  const g = rad((357.529 + 0.98560028 * D) % 360);
+  const q = ((280.459 + 0.98564736 * D) % 360 + 360) % 360;
+  const L = rad(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2*g));
+  const e = rad(23.439 - 0.00000036 * D);
+  let RA = deg(Math.atan2(Math.cos(e)*Math.sin(L), Math.cos(L))) / 15;
+  if (RA < 0) RA += 24;
+  const decl = deg(Math.asin(Math.sin(e)*Math.sin(L)));
+  let eq = q/15 - RA; if (eq > 12) eq -= 24; if (eq < -12) eq += 24;
+  const noon = 12 + city.tz - city.lon/15 - eq;
+  const ha = ang => deg(Math.acos((Math.sin(rad(-ang)) - Math.sin(rad(city.lat))*Math.sin(rad(decl))) / (Math.cos(rad(city.lat))*Math.cos(rad(decl))))) / 15;
+  const asrAlt = Math.atan(1 / (shadowFactor + Math.tan(rad(Math.abs(city.lat - decl)))));
+  const asrHa = deg(Math.acos((Math.sin(asrAlt) - Math.sin(rad(city.lat))*Math.sin(rad(decl))) / (Math.cos(rad(city.lat))*Math.cos(rad(decl))))) / 15;
+  const list = [
+    {id:"FAJR", ru:"Фаджр", sub:"Рассветный намаз", h: noon - ha(18), sky:"linear-gradient(135deg,#1E225D,#D57B6E)"},
+    {id:"DHUHR", ru:"Зухр", sub:"Полуденный намаз", h: noon + 1/60, sky:"linear-gradient(135deg,#0A66C2,#56B4F5)"},
+    {id:"ASR", ru:"Аср", sub:"Послеполуденный намаз", h: noon + asrHa, sky:"linear-gradient(135deg,#C9711E,#F0B449)"},
+    {id:"MAGHRIB", ru:"Магриб", sub:"Вечерний намаз", h: noon + ha(0.833), sky:"linear-gradient(135deg,#4C1D57,#E2744D)"},
+    {id:"ISHA", ru:"Иша", sub:"Ночной намаз", h: noon + ha(17), sky:"linear-gradient(135deg,#060B1E,#1A3561)"}
+  ];
+  return list.map(p => {
+    const totalMin = Math.round(p.h * 60);
+    const hh = String(Math.floor(totalMin/60)%24).padStart(2,"0");
+    const mins = String(totalMin%60).padStart(2,"0");
+    return {...p, time:`${hh}:${mins}`, totalMin};
+  });
+}
+
+function playSurah(surah, queue) {
+  if (queue && queue.length) state.queue = queue;
+  state.current = surah;
+  audio.src = QF_IDS[surah.num] ? `https://media.quranify.pro/audio/reciter_audios/1001/1001/${QF_IDS[surah.num]}.mp3` : `./audio/surah_${surah.num}.m4a`;
+  audio.playbackRate = state.speed;
+  audio.play().then(() => { state.playing = true; syncPlayerUI(); render(); }).catch(() => { state.playing = false; syncPlayerUI(); });
+  syncPlayerUI();
+  render();
+}
+
+function togglePlay() {
+  if (!state.current) { playSurah(SURAHS[0], SURAHS.filter(s=>s.isShort)); return; }
+  if (audio.paused) { audio.play(); state.playing = true; }
+  else { audio.pause(); state.playing = false; }
+  syncPlayerUI();
+  render();
+}
+
+function nextSurah() {
+  if (!state.current || !state.queue.length) return;
+  if (state.shuffle && state.queue.length > 1) {
+    playSurah(state.queue[Math.floor(Math.random()*state.queue.length)], state.queue);
+    return;
+  }
+  const idx = state.queue.findIndex(s => s.num === state.current.num);
+  if (idx >= 0 && idx < state.queue.length - 1) playSurah(state.queue[idx+1], state.queue);
+}
+function prevSurah() {
+  if (audio.currentTime > 4) { audio.currentTime = 0; return; }
+  if (!state.current) return;
+  const idx = state.queue.findIndex(s => s.num === state.current.num);
+  if (idx > 0) playSurah(state.queue[idx-1], state.queue);
+}
+
+audio.addEventListener("timeupdate", syncPlayerUI);
+audio.addEventListener("ended", () => {
+  if (state.repeat) { audio.currentTime = 0; audio.play(); }
+  else nextSurah();
+});
+
+function syncPlayerUI() {
+  const cur = state.current;
+  const mp = document.getElementById("miniPlayer");
+  const di = document.getElementById("dynamicIsland");
+  if (!cur) { mp.style.display = "none"; di.classList.remove("playing"); return; }
+  mp.style.display = "block";
+  di.classList.toggle("playing", state.playing);
+  document.getElementById("diArt").textContent = cur.ar;
+  document.getElementById("diArt").style.background = surahGrad(cur.num);
+  document.getElementById("diTitle").textContent = cur.ru;
+
+  document.getElementById("mpArt").textContent = cur.ar;
+  document.getElementById("mpArt").style.background = surahGrad(cur.num);
+  document.getElementById("mpTitle").textContent = `${cur.num}. ${cur.ru}`;
+  document.getElementById("mpSub").textContent = `Махди аш-Шишани · ${cur.meaning}`;
+  document.getElementById("mpPlayBtn").textContent = state.playing ? "⏸" : "▶";
+  const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : cur.sec;
+  const pos = audio.currentTime || 0;
+  document.getElementById("mpBar").style.width = `${Math.min(100, (pos/dur)*100)}%`;
+
+  const fp = document.getElementById("fullPlayer");
+  const h = (150 + cur.num * 23) % 360;
+  fp.style.background = `linear-gradient(180deg, hsl(${h},48%,28%), #06110D)`;
+  const fpArt = document.getElementById("fpArt");
+  fpArt.style.background = surahGrad(cur.num);
+  fpArt.classList.toggle("paused", !state.playing);
+  document.getElementById("fpNameAr").textContent = cur.ar;
+  document.getElementById("fpMeta").textContent = `СУРА ${cur.num} · ${cur.ayahs} АЯТОВ`;
+  document.getElementById("fpMeaning").textContent = cur.meaning;
+  document.getElementById("fpNameRu").textContent = cur.ru;
+  document.getElementById("fpPlayPause").textContent = state.playing ? "⏸" : "▶";
+  document.getElementById("fpScrubber").value = Math.round((pos/dur)*1000) || 0;
+  document.getElementById("fpElapsed").textContent = fmtSec(pos);
+  document.getElementById("fpRemain").textContent = `−${fmtSec(dur - pos)}`;
+  document.getElementById("fpShuffle").classList.toggle("active", state.shuffle);
+  document.getElementById("fpRepeat").classList.toggle("active", state.repeat);
+  document.getElementById("fpSpeed").classList.toggle("active", state.speed !== 1.0);
+  document.getElementById("fpSpeed").textContent = `${state.speed}× Скорость`;
+}
+
+function render() {
+  const root = document.getElementById("screenContent");
+  document.getElementById("iphoneScreen").setAttribute("data-theme", state.theme);
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.tab) === state.tab));
+
+  if (state.tab === 0) {
+    const prayers = calcPrayers(state.city, state.asrShadow);
+    const now = new Date();
+    const nowMin = now.getHours()*60 + now.getMinutes();
+    const next = prayers.find(p => p.totalMin > nowMin) || prayers[0];
+    let diffMin = next.totalMin - nowMin; if (diffMin <= 0) diffMin += 1440;
+    const cd = diffMin >= 60 ? `через ${Math.floor(diffMin/60)} ч ${diffMin%60} мин` : `через ${diffMin} мин`;
+
+    root.innerHTML = `
+      <div class="eyebrow">ЧЕТВЕРГ, 26 НОЯБРЯ · 16 ДЖУМАДА АС-САНИ 1448 Г.Х.</div>
+      <div class="large-title">Сегодня</div>
+      <div class="pill-loc" id="openCityBtn">
+        <span style="color:var(--accent);">📍</span>
+        <span>${state.city.name} · ${state.asrShadow===2?"Ханафи":"Шафии"}</span>
+        <span style="color:var(--sub);font-size:11px;">▾</span>
+      </div>
+      <div class="prayer-hero" style="background:${next.sky};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="font-size:11px;font-weight:600;opacity:0.76;">СЛЕДУЮЩИЙ НАМАЗ</div>
+            <div style="font-size:32px;font-weight:700;margin-top:2px;">${next.ru}</div>
+          </div>
+          <div class="dots-pill">${prayers.map(p=>`<i class="${state.completedPrayers.has(p.id)?'done':''}"></i>`).join("")}</div>
+        </div>
+        <div>
+          <div style="font-size:56px;font-weight:300;line-height:1.05;">${next.time}</div>
+          <div style="font-size:16px;font-weight:600;opacity:0.9;">${cd}</div>
+        </div>
+      </div>
+
+      <div class="spotlight-card" id="goQuranCard">
+        <div class="spotlight-bg"></div><div class="spotlight-grad"></div>
+        <div style="position:relative;z-index:2;">
+          <div style="font-size:11px;font-weight:700;color:#D4A84B;">ЧТЕНИЕ КОРАНА · مهدي الشيشاني</div>
+          <div style="font-size:19px;font-weight:700;margin-top:3px;">Махди аш-Шишани</div>
+          <div style="font-size:12px;opacity:0.8;margin-top:2px;">30 коротких сур и суры до 20 мин</div>
+        </div>
+        <button class="play-fab" id="quickPlayBtn">▶</button>
+      </div>
+
+      <div class="sec-header"><h3>Расписание намазов</h3><span>Выполнено ${state.completedPrayers.size} из 5</span></div>
+      <div class="grouped-card">
+        ${prayers.map((p,i)=>`
+          <div class="row-item" data-prayer="${p.id}">
+            <div class="check-circle ${state.completedPrayers.has(p.id)?'checked':''}">${state.completedPrayers.has(p.id)?'✓':''}</div>
+            <div style="flex:1;">
+              <div style="font-size:16px;font-weight:600;">${p.ru}</div>
+              <div style="font-size:12px;color:var(--sub);">${p.sub}</div>
+            </div>
+            ${next.id===p.id && !state.completedPrayers.has(p.id) ? `<span style="font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:99px;">Далее</span>`:''}
+            <div style="font-size:16px;font-weight:${next.id===p.id?700:500};color:${next.id===p.id?'var(--accent)':'var(--text)'};">${p.time}</div>
+          </div>
+          ${i<4?'<div class="hairline"></div>':''}
+        `).join("")}
+      </div>
+
+      <div class="sec-header"><h3>Фокус дня</h3><span>${state.tasks.filter(t=>t.done).length}/${state.tasks.length}</span></div>
+      <div class="grouped-card">
+        ${state.tasks.map((t,i)=>`
+          <div class="row-item" data-task="${Number(t.id)}">
+            <div class="check-circle ${t.done?'checked':''}">${t.done?'✓':''}</div>
+            <div style="font-size:16px;${t.done?'text-decoration:line-through;color:var(--sub);':''}">${escapeHtml(t.title)}</div>
+          </div>
+          ${i<state.tasks.length-1?'<div class="hairline"></div>':''}
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("openCityBtn").onclick = openCityModal;
+    document.getElementById("quickPlayBtn").onclick = e => { e.stopPropagation(); playSurah(SURAHS[0], SURAHS.filter(s=>s.isShort)); };
+    document.getElementById("goQuranCard").onclick = () => { state.tab = 1; render(); };
+    root.querySelectorAll("[data-prayer]").forEach(el => el.onclick = () => {
+      const id = el.dataset.prayer;
+      state.completedPrayers.has(id) ? state.completedPrayers.delete(id) : state.completedPrayers.add(id);
+      render();
+    });
+    root.querySelectorAll("[data-task]").forEach(el => el.onclick = () => {
+      const t = state.tasks.find(x => x.id === Number(el.dataset.task));
+      if (t) { t.done = !t.done; render(); }
+    });
+    return;
+  }
+
+  if (state.tab === 1) {
+    const base = state.quranFilter === 1 ? SURAHS.filter(s=>s.isShort) : (state.quranFilter === 2 ? SURAHS.filter(s=>!s.isShort) : SURAHS);
+    const q = state.quranQuery.trim().toLowerCase();
+    const list = q ? SURAHS.filter(s => s.ru.toLowerCase().includes(q) || s.meaning.toLowerCase().includes(q) || s.ar.includes(q) || String(s.num)===q) : base;
+    const featured = [1,36,55,56,67,93,112].map(n => SURAHS.find(s=>s.num===n));
+
+    root.innerHTML = `
+      <div class="eyebrow">АУДИОКОЛЛЕКЦИЯ</div>
+      <div class="large-title">Коран</div>
+      <div class="quran-hero">
+        <div class="quran-hero-img"></div><div class="quran-hero-mask"></div>
+        <div style="position:relative;z-index:2;">
+          <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;">
+            <span style="color:#D4A84B;">✦</span> ОФИЦИАЛЬНОЕ РАЗРЕШЕНИЕ · @mahldi_
+          </span>
+          <div style="font-family:Georgia,serif;font-size:26px;color:#D4A84B;margin-top:14px;">مهدي الشيشاني</div>
+          <div style="font-size:29px;font-weight:700;">Махди аш-Шишани</div>
+          <div style="font-size:13px;opacity:0.82;margin-top:4px;">30 коротких сур и суры до 20 минут · 43 записи · 3 ч 12 мин</div>
+          <div class="hero-btns">
+            <button class="hero-btn primary" id="playAllBtn">▶ Слушать</button>
+            <button class="hero-btn glass" id="shuffleAllBtn">⇄ Перемешать</button>
+          </div>
+          <div style="margin-top:10px;background:rgba(255,255,255,0.11);border-radius:12px;padding:9px 12px;font-size:12px;display:flex;align-items:center;gap:8px;">
+            <span style="color:#32D74B;">✔</span> Все 43 суры доступны по HTTPS · Готово к установке на iPhone / Android
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-header"><h3>Избранные суры</h3><span>Выбор редакции</span></div>
+      <div class="carousel">
+        ${featured.map(f=>`
+          <div class="feat-card" data-play="${f.num}" style="background:${surahGrad(f.num)};">
+            <div style="font-size:10px;font-weight:700;opacity:0.78;">СУРА ${f.num}</div>
+            <div style="font-size:30px;font-family:Georgia,serif;text-align:center;">${f.ar}</div>
+            <div>
+              <div style="font-size:14px;font-weight:700;">${f.ru}</div>
+              <div style="font-size:11px;opacity:0.8;">${f.meaning} · ${fmtSec(f.sec)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="search-box">
+        <span style="color:var(--sub);">🔍</span>
+        <input id="quranSearch" placeholder="Поиск суры по названию или номеру" value="${escapeHtml(state.quranQuery)}" />
+      </div>
+
+      <div class="segmented">
+        <button class="${state.quranFilter===0?'active':''}" data-qf="0">Все · 43</button>
+        <button class="${state.quranFilter===1?'active':''}" data-qf="1">30 коротких</button>
+        <button class="${state.quranFilter===2?'active':''}" data-qf="2">До 20 мин</button>
+      </div>
+
+      <div class="grouped-card">
+        ${list.map((s,i)=>{
+          const active = state.current && state.current.num === s.num;
+          return `
+            <div class="row-item" data-surah="${s.num}">
+              <div class="surah-art" style="background:${surahGrad(s.num)};">${active ? (state.playing?'♫':'⏸') : s.num}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:16px;font-weight:600;color:${active?'var(--accent)':'var(--text)'};">${s.ru} <span style="color:var(--accent);font-size:12px;">✔</span></div>
+                <div style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.meaning} · ${s.ayahs} аятов · ${fmtSec(s.sec)}</div>
+              </div>
+              <div style="font-family:Georgia,serif;font-size:21px;opacity:0.9;">${s.ar}</div>
+            </div>
+            ${i<list.length-1?'<div class="hairline" style="margin-left:72px;"></div>':''}
+          `;
+        }).join("")}
+      </div>
+    `;
+    document.getElementById("playAllBtn").onclick = () => { state.shuffle=false; if(list[0]) playSurah(list[0], list); };
+    document.getElementById("shuffleAllBtn").onclick = () => { state.shuffle=true; if(list.length) playSurah(list[Math.floor(Math.random()*list.length)], list); };
+    document.getElementById("quranSearch").oninput = e => { state.quranQuery = e.target.value; render(); document.getElementById("quranSearch").focus(); };
+    root.querySelectorAll("[data-qf]").forEach(b => b.onclick = () => { state.quranFilter = Number(b.dataset.qf); render(); });
+    root.querySelectorAll("[data-play]").forEach(c => c.onclick = () => playSurah(SURAHS.find(x=>x.num===Number(c.dataset.play)), SURAHS));
+    root.querySelectorAll("[data-surah]").forEach(r => r.onclick = () => playSurah(SURAHS.find(x=>x.num===Number(r.dataset.surah)), list));
+    return;
+  }
+
+  if (state.tab === 2) {
+    const templates = ["Позвонить родителям","Прослушать 3 короткие суры","Садака дня","Утренний и вечерний азкар"];
+    root.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div class="eyebrow">ЕЖЕДНЕВНИК</div><div class="large-title">Планы</div></div>
+        <button id="addTaskPrompt" title="Новый план" style="width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-on);font-size:22px;font-weight:700;cursor:pointer;">+</button>
+      </div>
+      <div class="sec-header"><h3>Быстрое добавление</h3></div>
+      <div class="carousel">
+        ${templates.map(t=>`<button data-tpl="${t}" style="border:0.75px solid var(--border-rim);background:var(--card);color:var(--accent);padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;">+ ${t}</button>`).join("")}
+      </div>
+      <div class="sec-header"><h3>Задачи на сегодня</h3><span>${state.tasks.length ? `${state.tasks.filter(t=>t.done).length} из ${state.tasks.length}` : ''}</span></div>
+      <div class="grouped-card">
+        ${state.tasks.length === 0 ? `
+          <div id="emptyAddTask" style="padding:26px 20px;text-align:center;cursor:pointer;">
+            <div style="font-size:16px;font-weight:600;">Список на этот день чист</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Нажмите +, чтобы добавить задачу между намазами</div>
+          </div>
+        ` : state.tasks.map((t,i)=>`
+          <div class="row-item" style="gap:10px;">
+            <div class="check-circle ${t.done?'checked':''}" data-toggle="${t.id}">${t.done?'✓':''}</div>
+            <div style="flex:1;min-width:0;" data-edit="${t.id}">
+              <div style="font-size:16px;font-weight:500;${t.done?'text-decoration:line-through;color:var(--sub);':''}">${escapeHtml(t.title)}</div>
+              ${t.notes ? `<div style="font-size:12px;color:var(--sub);margin-top:2px;">${escapeHtml(t.notes)}</div>` : ''}
+            </div>
+            <button data-edit="${t.id}" title="Редактировать" style="background:var(--surface-var);border:none;color:var(--text);width:32px;height:32px;border-radius:9px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button data-del="${t.id}" title="Удалить" style="background:rgba(255,69,58,0.16);border:none;color:#FF453A;width:32px;height:32px;border-radius:9px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+          ${i<state.tasks.length-1?'<div class="hairline"></div>':''}
+        `).join("")}
+      </div>
+    `;
+    root.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => {
+      state.tasks.push({id:Date.now() + Math.floor(Math.random()*1000), title:b.dataset.tpl, notes:"", done:false});
+      saveTasksLocal(); render();
+    });
+    root.querySelectorAll("[data-toggle]").forEach(el => el.onclick = e => {
+      e.stopPropagation();
+      const t = state.tasks.find(x => x.id === Number(el.dataset.toggle));
+      if (t) { t.done = !t.done; saveTasksLocal(); render(); }
+    });
+    root.querySelectorAll("[data-edit]").forEach(el => el.onclick = e => {
+      e.stopPropagation();
+      const t = state.tasks.find(x => x.id === Number(el.dataset.edit));
+      if (t) openTaskEditor(t);
+    });
+    root.querySelectorAll("[data-del]").forEach(el => el.onclick = e => {
+      e.stopPropagation();
+      const id = Number(el.dataset.del);
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveTasksLocal(); render();
+    });
+    document.getElementById("addTaskPrompt").onclick = () => openTaskEditor(null);
+    const emptyEl = document.getElementById("emptyAddTask");
+    if (emptyEl) emptyEl.onclick = () => openTaskEditor(null);
+    return;
+  }
+
+  if (state.tab === 3) {
+    const done = state.habits.filter(h=>h.done).length, total = state.habits.length || 1;
+    const pct = Math.round((done/total)*100);
+    root.innerHTML = `
+      <div class="eyebrow">ПОСТОЯНСТВО</div>
+      <div class="large-title">Привычки</div>
+      <div style="border-radius:26px;padding:22px;background:linear-gradient(135deg,#0B1F1A,#0E5A42);color:#fff;display:flex;align-items:center;gap:18px;border:0.8px solid rgba(255,255,255,0.14);">
+        <div style="width:66px;height:66px;border-radius:50%;border:6px solid #32D74B;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">${pct}%</div>
+        <div>
+          <div style="font-size:19px;font-weight:700;">Ритм сегодняшнего дня</div>
+          <div style="font-size:13px;opacity:0.8;margin-top:3px;">Выполнено ${done} из ${state.habits.length} привычек</div>
+        </div>
+      </div>
+      <div class="sec-header"><h3>Ежедневный трекер</h3></div>
+      <div class="grouped-card">
+        ${state.habits.map((h,i)=>`
+          <div class="row-item" data-h="${h.id}">
+            <div class="check-circle ${h.done?'checked':''}">${h.done?'✓':''}</div>
+            <div>
+              <div style="font-size:16px;font-weight:600;">${h.title}</div>
+              <div style="font-size:12px;color:var(--sub);">${h.sub}</div>
+            </div>
+          </div>
+          ${i<state.habits.length-1?'<div class="hairline"></div>':''}
+        `).join("")}
+      </div>
+    `;
+    root.querySelectorAll("[data-h]").forEach(r => r.onclick = () => { const h=state.habits.find(x=>x.id===Number(r.dataset.h)); if(h){h.done=!h.done;render();} });
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="eyebrow">ПАРАМЕТРЫ</div>
+    <div class="large-title">Настройки</div>
+    <div class="grouped-card" style="padding:14px 16px;display:flex;align-items:center;gap:14px;">
+      <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
+      <div>
+        <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.2 · Приватно и без рекламы</div>
+      </div>
+    </div>
+    <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
+    <div class="grouped-card">
+      <a href="safe-dns-ios.mobileconfig" download="MuslimPlanner-Blocker-iOS.mobileconfig" class="row-item" style="text-decoration:none;color:inherit;">
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:600;">🔒 Блокировщик</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:2px;">Включить на iPhone</div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:99px;">Включить</span>
+      </a>
+    </div>
+    <div class="sec-header"><h3>Оформление</h3></div>
+    <div class="grouped-card" style="padding:14px 16px;">
+      <div style="font-size:16px;margin-bottom:10px;">🎨 Тема интерфейса</div>
+      <div class="segmented" style="margin:0;">
+        <button class="${state.theme==='light'?'active':''}" id="thLight">Светлая</button>
+        <button class="${state.theme==='dark'?'active':''}" id="thDark">Тёмная (OLED)</button>
+      </div>
+    </div>
+    <div class="sec-header"><h3>Поддержать автора</h3></div>
+    <div class="grouped-card">
+      <div class="row-item" id="copyAuthorBtn">
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:600;">💛 Банк Компаньон</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:2px;">+9969903300537 · Нажмите, чтобы скопировать</div>
+        </div>
+        <span id="copyAuthorBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
+      </div>
+    </div>
+    <div class="sec-header"><h3>Аудиотека Корана</h3></div>
+    <div class="grouped-card">
+      <div class="row-item"><span style="flex:1;">🎙 Чтец</span><span style="color:var(--sub);">Махди аш-Шишани</span></div>
+      <div class="hairline" style="margin-left:16px;"></div>
+      <div class="row-item"><span style="flex:1;">☁ Аудиозаписи</span><span style="color:var(--sub);">43 суры · HTTPS / Офлайн</span></div>
+    </div>
+    <div class="sec-header"><h3>О платформе</h3></div>
+    <div class="grouped-card">
+      <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
+      <div class="hairline" style="margin-left:16px;"></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.2 (Android · iOS · PWA)</span></div>
+    </div>
+  `;
+  document.getElementById("thLight").onclick = () => { state.theme = "light"; render(); };
+  document.getElementById("thDark").onclick = () => { state.theme = "dark"; render(); };
+  document.getElementById("copyAuthorBtn").onclick = () => {
+    navigator.clipboard.writeText("+9969903300537").then(() => {
+      const b = document.getElementById("copyAuthorBadge");
+      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyAuthorBadge")) document.getElementById("copyAuthorBadge").textContent = "Скопировать"; }, 2200); }
+    });
+  };
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function saveTasksLocal() {
+  try { localStorage.setItem("mdp_ios_tasks", JSON.stringify(state.tasks)); } catch (_) {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem("mdp_ios_tasks") || "null");
+  if (Array.isArray(saved)) {
+    state.tasks = saved.slice(0, 500).filter(x => x && typeof x === "object").map((x, i) => ({
+      id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
+      title: String(x.title || "").slice(0, 300),
+      notes: String(x.notes || "").slice(0, 1000),
+      done: Boolean(x.done)
+    })).filter(x => x.title.length > 0);
+  }
+} catch (_) {}
+
+function openTaskEditor(existing) {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  const isEdit = Boolean(existing);
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <button id="teCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
+      <div style="font-size:17px;font-weight:700;">${isEdit ? "Редактировать план" : "Новый план"}</div>
+      <button id="teSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="teTitle" placeholder="Название задачи" value="${isEdit ? escapeHtml(existing.title) : ""}"
+        style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
+      <input id="teNotes" placeholder="Заметка (необязательно)" value="${isEdit ? escapeHtml(existing.notes || "") : ""}"
+        style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
+      ${isEdit ? `<button id="teDelete" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:none;background:rgba(255,69,58,0.15);color:#FF453A;font-size:15px;font-weight:600;cursor:pointer;">Удалить план</button>` : ""}
+    </div>
+  `;
+  modal.classList.add("open");
+  const titleInput = document.getElementById("teTitle");
+  const notesInput = document.getElementById("teNotes");
+  setTimeout(() => titleInput.focus(), 50);
+  const doSave = () => {
+    const val = titleInput.value.trim();
+    if (!val) return;
+    if (isEdit) {
+      existing.title = val;
+      existing.notes = notesInput.value.trim();
+    } else {
+      state.tasks.push({id: Date.now(), title: val, notes: notesInput.value.trim(), done: false});
+    }
+    saveTasksLocal();
+    modal.classList.remove("open");
+    render();
+  };
+  document.getElementById("teCancel").onclick = () => modal.classList.remove("open");
+  document.getElementById("teSave").onclick = doSave;
+  titleInput.onkeydown = e => { if (e.key === "Enter") doSave(); };
+  notesInput.onkeydown = e => { if (e.key === "Enter") doSave(); };
+  const delBtn = document.getElementById("teDelete");
+  if (delBtn) {
+    delBtn.onclick = () => {
+      state.tasks = state.tasks.filter(x => x.id !== existing.id);
+      saveTasksLocal();
+      modal.classList.remove("open");
+      render();
+    };
+  }
+}
+
+function openCityModal() {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  body.innerHTML = `
+    <div style="font-size:18px;font-weight:700;margin-bottom:12px;">Город и мазхаб</div>
+    <div class="segmented">
+      <button class="${state.asrShadow===2?'active':''}" id="mHanafi">Аср: Ханафи</button>
+      <button class="${state.asrShadow===1?'active':''}" id="mShafi">Аср: Шафии</button>
+    </div>
+    ${CITIES.map((c,idx)=>`
+      <div class="row-item" data-cidx="${idx}" style="padding:11px 6px;">
+        <span style="flex:1;font-size:16px;">${c.name}</span>
+        ${c.name===state.city.name?'<span style="color:var(--accent);font-weight:700;">✓</span>':''}
+      </div>
+    `).join("")}
+  `;
+  modal.classList.add("open");
+  document.getElementById("mHanafi").onclick = () => { state.asrShadow = 2; modal.classList.remove("open"); render(); };
+  document.getElementById("mShafi").onclick = () => { state.asrShadow = 1; modal.classList.remove("open"); render(); };
+  body.querySelectorAll("[data-cidx]").forEach(el => el.onclick = () => {
+    state.city = CITIES[Number(el.dataset.cidx)];
+    modal.classList.remove("open");
+    render();
+  });
+}
+document.getElementById("cityModal").onclick = e => { if (e.target.id==="cityModal") e.target.classList.remove("open"); };
+
+document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.tab = Number(btn.dataset.tab); render(); });
+document.getElementById("quickThemeBtn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; render(); };
+document.getElementById("mpPlayBtn").onclick = e => { e.stopPropagation(); togglePlay(); };
+document.getElementById("mpNextBtn").onclick = e => { e.stopPropagation(); nextSurah(); };
+document.getElementById("mpExpandArea").onclick = () => document.getElementById("fullPlayer").classList.add("open");
+document.getElementById("dynamicIsland").onclick = () => { if (state.current) document.getElementById("fullPlayer").classList.add("open"); };
+document.getElementById("fpClose").onclick = () => document.getElementById("fullPlayer").classList.remove("open");
+document.getElementById("fpPlayPause").onclick = togglePlay;
+document.getElementById("fpNext").onclick = nextSurah;
+document.getElementById("fpPrev").onclick = prevSurah;
+document.getElementById("fpBack10").onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 10); };
+document.getElementById("fpFwd10").onclick = () => { audio.currentTime = audio.currentTime + 10; };
+document.getElementById("fpVolume").oninput = e => { audio.volume = Number(e.target.value)/100; };
+document.getElementById("fpScrubber").oninput = e => {
+  const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : (state.current?state.current.sec:1);
+  audio.currentTime = (Number(e.target.value)/1000)*dur;
+};
+document.getElementById("fpShuffle").onclick = () => { state.shuffle = !state.shuffle; syncPlayerUI(); };
+document.getElementById("fpRepeat").onclick = () => { state.repeat = !state.repeat; syncPlayerUI(); };
+document.getElementById("fpSpeed").onclick = () => {
+  state.speed = state.speed === 1.0 ? 1.15 : (state.speed === 1.15 ? 1.3 : (state.speed === 1.3 ? 0.85 : 1.0));
+  audio.playbackRate = state.speed;
+  syncPlayerUI();
+};
+
+function updateClock() {
+  const d = new Date();
+  document.getElementById("statusClock").textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+updateClock();
+setInterval(updateClock, 15000);
+render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
