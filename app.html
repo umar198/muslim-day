@@ -1131,6 +1131,14 @@ function render() {
         </div>
         <span id="copyAuthorBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
       </div>
+      <div class="hairline" style="margin-left:16px;"></div>
+      <div class="row-item" id="copyCardBtn">
+        <div style="flex:1;">
+          <div style="font-size:16px;font-weight:600;">💳 Карта Компаньон</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:2px;">4361 5390 0718 3819 · Нажмите, чтобы скопировать</div>
+        </div>
+        <span id="copyCardBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
+      </div>
     </div>
     <div class="sec-header"><h3>Аудиотека Корана</h3></div>
     <div class="grouped-card">
@@ -1152,6 +1160,12 @@ function render() {
     navigator.clipboard.writeText("+996990300537").then(() => {
       const b = document.getElementById("copyAuthorBadge");
       if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyAuthorBadge")) document.getElementById("copyAuthorBadge").textContent = "Скопировать"; }, 2200); }
+    });
+  };
+  document.getElementById("copyCardBtn").onclick = () => {
+    navigator.clipboard.writeText("4361539007183819").then(() => {
+      const b = document.getElementById("copyCardBadge");
+      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyCardBadge")) document.getElementById("copyCardBadge").textContent = "Скопировать"; }, 2200); }
     });
   };
 }
