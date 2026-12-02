@@ -1,4 +1,4 @@
-const CACHE_NAME = "muslim-planner-v11";
+const CACHE_NAME = "muslim-planner-v12";
 const APP_SHELL = [
   "./",
   "./index.html",

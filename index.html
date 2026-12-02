@@ -25,7 +25,7 @@
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body { min-height:100vh; background:radial-gradient(900px 500px at 50% -10%, rgba(11,132,87,0.34), transparent 65%), radial-gradient(600px 400px at 85% 20%, rgba(212,168,75,0.12), transparent 60%), var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,sans-serif; line-height:1.5; padding-bottom:64px; }
   .wrap { max-width:980px; margin:0 auto; padding:24px 20px; }
-  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid var(--border); backdrop-filter:blur(18px); margin-bottom:34px; flex-wrap:wrap; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-radius:999px; background:rgba(255,255,255,0.05); border:1px solid var(--border); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); margin-bottom:34px; flex-wrap:wrap; }
   .brand { display:flex; align-items:center; gap:11px; font-weight:700; font-size:15px; }
   .brand img { width:36px; height:36px; border-radius:9px; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
   .badge-pill { font-size:12px; font-weight:600; padding:5px 12px; border-radius:999px; background:rgba(50,215,75,0.14); color:var(--emerald); border:1px solid rgba(50,215,75,0.28); }
@@ -64,7 +64,7 @@
   .sub-links { display:flex; flex-wrap:wrap; gap:10px; font-size:13px; }
   .sub-links a, .sub-links button { color:var(--emerald); background:none; border:none; text-decoration:underline; cursor:pointer; font-size:13px; padding:0; }
   .support-banner { margin-top:26px; background:linear-gradient(135deg,rgba(212,168,75,0.14),rgba(11,132,87,0.16)); border:1px solid rgba(212,168,75,0.34); border-radius:24px; padding:24px 26px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
-  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.72); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:100; }
+  .modal-bg { position:fixed; top:0; right:0; bottom:0; left:0; inset:0; background:rgba(0,0,0,0.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:18px; z-index:100; }
   .modal-bg.open { display:flex; }
   .modal-box { background:#151C19; border:1px solid rgba(255,255,255,0.15); border-radius:26px; max-width:480px; width:100%; padding:26px; }
   .step-row { display:flex; gap:12px; align-items:flex-start; margin-top:14px; background:rgba(255,255,255,0.04); padding:12px 14px; border-radius:14px; }
@@ -79,7 +79,7 @@
         <span>Muslim Daily Planner</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="badge-pill">Релиз v1.1.3 · Android и iPhone</span>
+        <span class="badge-pill">Релиз v1.1.4 · iOS 14+ и Android 8–16+</span>
         <a class="top-link" href="ios-install.html">Инструкция iPhone</a>
         <a class="top-link" href="promo.html">Промо / Репост</a>
         <a class="top-link" href="https://github.com/umar198/muslim-day" target="_blank" rel="noopener noreferrer">GitHub Open Source</a>
@@ -165,9 +165,9 @@
 
       <div class="dl-card">
         <div>
-          <div class="dl-head"><span class="os-tag">iOS 16+ · Только iPhone</span><span style="font-size:12px;color:var(--gold);font-weight:700;">Без ПК · 1 клик</span></div>
+          <div class="dl-head"><span class="os-tag">iOS 14+ · iPhone (14–26)</span><span style="font-size:12px;color:var(--gold);font-weight:700;">Без ПК · 1 клик</span></div>
           <h2>Версия для iPhone (iOS)</h2>
-          <div class="dl-meta" style="margin:6px 0 14px;">Версия 1.1.3 · <code>com.muslimplanner.ios</code></div>
+          <div class="dl-meta" style="margin:6px 0 14px;">Версия 1.1.4 · Поддержка всех версий с <strong>iOS 14 и выше</strong> · <code>com.muslimplanner.ios</code></div>
           <ul class="feature-list">
             <li>Установка с одного iPhone — без ПК, без кабелей и без App Store</li>
             <li>Сразу на главный экран с золотым ярлыком (на весь экран, бессрочно)</li>
@@ -241,14 +241,22 @@
     document.getElementById("closeIosModal").onclick = () => modal.classList.remove("open");
     modal.onclick = e => { if (e.target === modal) modal.classList.remove("open"); };
 
+    function copyTextCompat(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+      } else { fallbackCopy(text, onDone); }
+    }
+    function fallbackCopy(text, onDone) {
+      try { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); if (onDone) onDone(); } catch (_) {}
+    }
     document.getElementById("copyShaBtn").onclick = function() {
-      navigator.clipboard.writeText("2c0e763ba6adb1cc118b338f39e455c9fa3fee1f4801f258cc23d72b66af3028").then(() => { this.textContent = "SHA-256 скопирован ✓"; setTimeout(() => this.textContent = "Скопировать SHA-256", 2000); });
+      copyTextCompat("2c0e763ba6adb1cc118b338f39e455c9fa3fee1f4801f258cc23d72b66af3028", () => { this.textContent = "SHA-256 скопирован ✓"; setTimeout(() => this.textContent = "Скопировать SHA-256", 2000); });
     };
     document.getElementById("copySupportPortalBtn").onclick = function() {
-      navigator.clipboard.writeText("+996990300537").then(() => { this.textContent = "Номер скопирован ✓"; setTimeout(() => this.textContent = "Скопировать +996990300537", 2400); });
+      copyTextCompat("+996990300537", () => { this.textContent = "Номер скопирован ✓"; setTimeout(() => this.textContent = "Скопировать +996990300537", 2400); });
     };
     document.getElementById("copyCardPortalBtn").onclick = function() {
-      navigator.clipboard.writeText("4361539007183819").then(() => { this.textContent = "Карта скопирована ✓"; setTimeout(() => this.textContent = "Карта 4361 5390 0718 3819", 2400); });
+      copyTextCompat("4361539007183819", () => { this.textContent = "Карта скопирована ✓"; setTimeout(() => this.textContent = "Карта 4361 5390 0718 3819", 2400); });
     };
     document.getElementById("sharePortalBtn").onclick = function() {
       const url = "https://umar198.github.io/muslim-day/";
