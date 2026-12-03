@@ -890,81 +890,25 @@ function saveAppState() {
   try { localStorage.setItem(STORAGE_KEY, payload); } catch (_) {}
   writeIdbMirror(payload);
 }
-function openDhikrReader(a) {
-  const modal = document.getElementById("cityModal");
-  const body = document.getElementById("cityModalBody");
-  const renderReader = () => {
-    const m = getTodayAdhkarMap();
-    const cnt = m[a.id] || 0;
-    const isDone = cnt >= a.target;
-    body.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
-        <div>
-          <div style="font-size:10px;font-weight:700;color:#D4A84B;text-transform:uppercase;">${PERIOD_LABELS[a.period] || ""}</div>
-          <div style="font-size:18px;font-weight:800;margin-top:2px;">${escapeHtml(a.title)}</div>
-        </div>
-        <button id="drClose" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;">✕</button>
-      </div>
-      <div style="font-family:Georgia,serif;font-size:22px;line-height:1.65;text-align:right;direction:rtl;background:var(--surface-var);padding:14px;border-radius:14px;margin-bottom:10px;">${escapeHtml(a.ar)}</div>
-      <div style="font-size:13.5px;color:var(--accent);font-weight:600;line-height:1.45;margin-bottom:8px;">${escapeHtml(a.tr)}</div>
-      <div style="font-size:13.5px;line-height:1.45;margin-bottom:10px;">${escapeHtml(a.ru)}</div>
-      <div style="font-size:11.5px;font-weight:700;color:#D4A84B;margin-bottom:16px;">Источник: ${escapeHtml(a.src)}</div>
-      <div style="display:flex;gap:8px;">
-        <button id="drInc" style="flex:1;padding:13px;border-radius:13px;border:none;background:var(--accent);color:var(--accent-on);font-size:15px;font-weight:700;cursor:pointer;">${isDone ? `Выполнено ✓ (${cnt}/${a.target})` : `+1 (${cnt}/${a.target})`}</button>
-        <button id="drDone" style="padding:13px 14px;border-radius:13px;border:none;background:var(--surface-var);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;">${isDone ? "Сброс" : "Готово ✓"}</button>
-      </div>
-    `;
-    document.getElementById("drClose").onclick = () => modal.classList.remove("open");
-    document.getElementById("drInc").onclick = () => {
-      const mm = getTodayAdhkarMap();
-      const cur = mm[a.id] || 0;
-      mm[a.id] = cur >= a.target ? 0 : cur + 1;
-      saveAppState();
-      render();
-      renderReader();
-    };
-    document.getElementById("drDone").onclick = () => {
-      const mm = getTodayAdhkarMap();
-      mm[a.id] = (mm[a.id] || 0) >= a.target ? 0 : a.target;
-      saveAppState();
-      render();
-      renderReader();
-    };
-  };
-  renderReader();
-  modal.classList.add("open");
-}
+function saveTasksLocal() { saveAppState(); }
 
-function openHabitEditor() {
-  const modal = document.getElementById("cityModal");
-  const body = document.getElementById("cityModalBody");
-  body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <button id="heCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
-      <div style="font-size:17px;font-weight:700;">Новая привычка</div>
-      <button id="heSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <input id="heTitle" placeholder="Название привычки" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
-      <input id="heSub" placeholder="Описание (необязательно)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
-    </div>
-  `;
-  modal.classList.add("open");
-  const tIn = document.getElementById("heTitle");
-  const sIn = document.getElementById("heSub");
-  setTimeout(() => tIn.focus(), 50);
-  const doSave = () => {
-    const val = tIn.value.trim();
-    if (!val) return;
-    state.customHabits.push({ id: Date.now(), title: val, sub: sIn.value.trim() });
-    saveAppState();
-    modal.classList.remove("open");
-    render();
-  };
-  document.getElementById("heCancel").onclick = () => modal.classList.remove("open");
-  document.getElementById("heSave").onclick = doSave;
-  tIn.onkeydown = e => { if (e.key === "Enter") doSave(); };
-}
+(function hydrateInitialState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      applyLoadedSnapshot(JSON.parse(raw));
+    } else {
+      const legacy = JSON.parse(localStorage.getItem("mdp_ios_tasks") || "null");
+      if (Array.isArray(legacy)) {
+        state.tasks = legacy.slice(0, 500).filter(x => x && typeof x === "object").map((x, i) => ({
+          id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
+          title: String(x.title || "").slice(0, 300),
+          notes: String(x.notes || "").slice(0, 1000),
+          done: Boolean(x.done)
+        })).filter(x => x.title.length > 0);
+      }
+    }
+  } catch (_) {}
   state.lastDateKey = todayKey();
   restoreFromIdbIfNeeded();
 })();
@@ -1595,20 +1539,82 @@ function fallbackCopy(text, onDone) {
 function escapeHtml(str) {
   return String(str || "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function saveTasksLocal() {
-  try { localStorage.setItem("mdp_ios_tasks", JSON.stringify(state.tasks)); } catch (_) {}
+
+function openDhikrReader(a) {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  const renderReader = () => {
+    const m = getTodayAdhkarMap();
+    const cnt = m[a.id] || 0;
+    const isDone = cnt >= a.target;
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#D4A84B;text-transform:uppercase;">${PERIOD_LABELS[a.period] || ""}</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;">${escapeHtml(a.title)}</div>
+        </div>
+        <button id="drClose" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-family:Georgia,serif;font-size:22px;line-height:1.65;text-align:right;direction:rtl;background:var(--surface-var);padding:14px;border-radius:14px;margin-bottom:10px;">${escapeHtml(a.ar)}</div>
+      <div style="font-size:13.5px;color:var(--accent);font-weight:600;line-height:1.45;margin-bottom:8px;">${escapeHtml(a.tr)}</div>
+      <div style="font-size:13.5px;line-height:1.45;margin-bottom:10px;">${escapeHtml(a.ru)}</div>
+      <div style="font-size:11.5px;font-weight:700;color:#D4A84B;margin-bottom:16px;">Источник: ${escapeHtml(a.src)}</div>
+      <div style="display:flex;gap:8px;">
+        <button id="drInc" style="flex:1;padding:13px;border-radius:13px;border:none;background:var(--accent);color:var(--accent-on);font-size:15px;font-weight:700;cursor:pointer;">${isDone ? `Выполнено ✓ (${cnt}/${a.target})` : `+1 (${cnt}/${a.target})`}</button>
+        <button id="drDone" style="padding:13px 14px;border-radius:13px;border:none;background:var(--surface-var);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;">${isDone ? "Сброс" : "Готово ✓"}</button>
+      </div>
+    `;
+    document.getElementById("drClose").onclick = () => modal.classList.remove("open");
+    document.getElementById("drInc").onclick = () => {
+      const mm = getTodayAdhkarMap();
+      const cur = mm[a.id] || 0;
+      mm[a.id] = cur >= a.target ? 0 : cur + 1;
+      saveAppState();
+      render();
+      renderReader();
+    };
+    document.getElementById("drDone").onclick = () => {
+      const mm = getTodayAdhkarMap();
+      mm[a.id] = (mm[a.id] || 0) >= a.target ? 0 : a.target;
+      saveAppState();
+      render();
+      renderReader();
+    };
+  };
+  renderReader();
+  modal.classList.add("open");
 }
-try {
-  const saved = JSON.parse(localStorage.getItem("mdp_ios_tasks") || "null");
-  if (Array.isArray(saved)) {
-    state.tasks = saved.slice(0, 500).filter(x => x && typeof x === "object").map((x, i) => ({
-      id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
-      title: String(x.title || "").slice(0, 300),
-      notes: String(x.notes || "").slice(0, 1000),
-      done: Boolean(x.done)
-    })).filter(x => x.title.length > 0);
-  }
-} catch (_) {}
+
+function openHabitEditor() {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <button id="heCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
+      <div style="font-size:17px;font-weight:700;">Новая привычка</div>
+      <button id="heSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="heTitle" placeholder="Название привычки" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
+      <input id="heSub" placeholder="Описание (необязательно)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
+    </div>
+  `;
+  modal.classList.add("open");
+  const tIn = document.getElementById("heTitle");
+  const sIn = document.getElementById("heSub");
+  setTimeout(() => tIn.focus(), 50);
+  const doSave = () => {
+    const val = tIn.value.trim();
+    if (!val) return;
+    state.customHabits.push({ id: Date.now(), title: val, sub: sIn.value.trim() });
+    saveAppState();
+    modal.classList.remove("open");
+    render();
+  };
+  document.getElementById("heCancel").onclick = () => modal.classList.remove("open");
+  document.getElementById("heSave").onclick = doSave;
+  tIn.onkeydown = e => { if (e.key === "Enter") doSave(); };
+}
 
 function openTaskEditor(existing) {
   const modal = document.getElementById("cityModal");
