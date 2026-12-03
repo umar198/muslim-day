@@ -1,4 +1,4 @@
-const CACHE_NAME = "muslim-planner-v14";
+const CACHE_NAME = "muslim-planner-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -29,6 +29,20 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  const isHtml = event.request.mode === "navigate" || reqUrl.pathname.endsWith(".html") || reqUrl.pathname.endsWith("/");
+  if (isHtml && reqUrl.origin === self.location.origin) {
+    event.respondWith(
+      fetch(event.request).then(resp => {
+        if (resp && resp.status === 200) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request).then(c => c || caches.match("./app.html")))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
