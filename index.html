@@ -4,11 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' https://media.quranify.pro; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+<meta name="description" content="Бесплатное приложение для Android и iPhone (iOS 14+): расписание 5 намазов, 44 достоверных азкара из Корана и Сунны, планы, привычки и 43 суры Корана офлайн." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Muslim Daily Planner v1.1.2 — Намазы, 43 суры и Блокировщик" />
-<meta property="og:description" content="Бесплатное приложение для мусульман: 5 намазов, планы, 43 суры Махди аш-Шишани офлайн, стоп TikTok/Reels/Shorts и Блокировщик." />
-<meta property="og:image" content="https://umar198.github.io/muslim-day/icon-512.png" />
-<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:site_name" content="Muslim Daily Planner" />
+<meta property="og:url" content="https://umar198.github.io/muslim-day/" />
+<meta property="og:title" content="Muslim Daily Planner — Намазы, 44 азкара и 43 суры Корана" />
+<meta property="og:description" content="Бесплатное приложение для Android и iPhone (iOS 14+): расписание 5 намазов, 44 достоверных азкара из Корана и Сунны, планы, привычки и 43 суры Корана офлайн." />
+<meta property="og:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=116" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Muslim Daily Planner — Намазы, 44 азкара и 43 суры Корана" />
+<meta name="twitter:description" content="Бесплатное приложение для Android и iPhone (iOS 14+): 5 намазов, 44 достоверных азкара из Корана и Сунны, планы и 43 суры Корана офлайн." />
+<meta name="twitter:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=116" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Muslim Planner" />
@@ -19,7 +25,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png" />
-<title>Muslim Daily Planner v1.1.2 — Скачать для Android и iPhone</title>
+<title>Muslim Daily Planner v1.1.6 — Намазы, 44 азкара и 43 суры Корана</title>
 <style>
   :root { --bg:#050807; --card:#121816; --card-2:#18211E; --border:rgba(255,255,255,0.10); --text:#F5F5F7; --sub:#A1A8A5; --emerald:#32D74B; --gold:#D4A84B; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -108,7 +114,7 @@
         <div class="app-icon-hero">
           <img src="icon-512.png" alt="Фирменный ярлык Muslim Daily Planner" />
           <div>
-            <div style="font-size:11px;font-weight:700;color:var(--emerald);letter-spacing:0.04em;">РЕЛИЗ v1.1.2 · GITHUB CDN</div>
+            <div style="font-size:11px;font-weight:700;color:var(--emerald);letter-spacing:0.04em;">РЕЛИЗ v1.1.6 · GITHUB CDN</div>
             <div style="font-size:19px;font-weight:800;">Muslim Daily Planner</div>
             <div style="font-size:12px;color:var(--sub);">Постоянная загрузка без сроков</div>
           </div>
@@ -259,8 +265,8 @@
       copyTextCompat("4361539007183819", () => { this.textContent = "Карта скопирована ✓"; setTimeout(() => this.textContent = "Карта 4361 5390 0718 3819", 2400); });
     };
     document.getElementById("sharePortalBtn").onclick = function() {
-      const url = "https://umar198.github.io/muslim-day/";
-      if (navigator.share) navigator.share({ title: "Muslim Daily Planner v1.1.2", url }).catch(() => {});
+      const url = "https://umar198.github.io/muslim-day/?v=116";
+      if (navigator.share) navigator.share({ title: "Muslim Daily Planner — Намазы, 44 азкара и 43 суры Корана", url }).catch(() => {});
       else navigator.clipboard.writeText(url).then(() => { this.textContent = "Скопировано ✓"; setTimeout(() => this.textContent = "Поделиться", 2000); });
     };
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
