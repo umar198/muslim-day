@@ -2,7 +2,7 @@
   "id": "muslim-daily-planner",
   "name": "Muslim Daily Planner",
   "short_name": "Muslim Planner",
-  "description": "Ежедневник вокруг намазов, 43 суры Махди аш-Шишани и Блокировщик",
+  "description": "Ежедневник мусульманина: 5 намазов, 44 достоверных азкара и 43 суры Корана",
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
