@@ -518,7 +518,7 @@
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.1.7</span>
+  <span class="sim-badge">v1.1.8</span>
   <span><strong>Muslim Daily Planner</strong> · Намазы, Мусхаф и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
@@ -768,6 +768,7 @@ const state = {
   mushafLastAyah: 1,
   mushafFontScale: 1.0,
   mushafDisplayMode: 0,
+  draftTask: null,
   tasks: [{id:1, title:"Утренний и вечерний азкар", notes:"", done:false}, {id:2, title:"Чтение суры Аль-Мульк перед сном", notes:"", done:false}],
   customHabits: [{id:1, title:"Чтение Корана · 15 минут", sub:"Ежедневная связь с Книгой Аллаха"}],
   notif: true,
@@ -810,13 +811,23 @@ function pruneOldDateMaps(mapObj) {
   }
 }
 
-function serializeState() {
+const STATE_CACHE_NAME = "mdp-durable-state-v1";
+const STATE_CACHE_URL = "./__mdp_state_v2__.json";
+const COOKIE_PREFIX = "mdp_s_";
+let stateDirty = false;
+let lastAppliedSavedAt = 0;
+let sharedIdb = null;
+
+function serializeState(forcedSavedAt) {
   pruneOldDateMaps(state.prayersByDate);
   pruneOldDateMaps(state.adhkarByDate);
   pruneOldDateMaps(state.habitsByDate);
+  const ts = forcedSavedAt || Math.max(Date.now(), lastAppliedSavedAt + 1);
+  lastAppliedSavedAt = ts;
   return JSON.stringify({
-    v: 2,
-    savedAt: Date.now(),
+    v: 3,
+    savedAt: ts,
+    tab: state.tab,
     theme: state.theme,
     cityName: state.city.name,
     asrShadow: state.asrShadow,
@@ -825,15 +836,23 @@ function serializeState() {
     habitsByDate: state.habitsByDate,
     customHabits: state.customHabits,
     tasks: state.tasks,
+    quranSection: state.quranSection,
+    mushafOrientation: state.mushafOrientation,
+    mushafSurah: state.mushafSurah,
     mushafLastSurah: state.mushafLastSurah,
     mushafLastAyah: state.mushafLastAyah,
     mushafFontScale: state.mushafFontScale,
-    mushafDisplayMode: state.mushafDisplayMode
+    mushafDisplayMode: state.mushafDisplayMode,
+    draftTask: state.draftTask
   });
 }
 
 function applyLoadedSnapshot(data) {
   if (!data || typeof data !== "object") return false;
+  if (typeof data.savedAt === "number" && data.savedAt > lastAppliedSavedAt) {
+    lastAppliedSavedAt = data.savedAt;
+  }
+  if (Number.isInteger(data.tab) && data.tab >= 0 && data.tab <= 4) state.tab = data.tab;
   if (data.theme === "light" || data.theme === "dark") state.theme = data.theme;
   if (typeof data.cityName === "string") {
     const found = CITIES.find(c => c.name === data.cityName);
@@ -843,10 +862,22 @@ function applyLoadedSnapshot(data) {
   if (data.prayersByDate && typeof data.prayersByDate === "object") state.prayersByDate = data.prayersByDate;
   if (data.adhkarByDate && typeof data.adhkarByDate === "object") state.adhkarByDate = data.adhkarByDate;
   if (data.habitsByDate && typeof data.habitsByDate === "object") state.habitsByDate = data.habitsByDate;
+  if (data.quranSection === 0 || data.quranSection === 1) state.quranSection = data.quranSection;
+  if (data.mushafOrientation === 0 || data.mushafOrientation === 1 || data.mushafOrientation === 2) state.mushafOrientation = data.mushafOrientation;
+  if (Number.isInteger(data.mushafSurah) && data.mushafSurah >= 0 && data.mushafSurah <= 114) state.mushafSurah = data.mushafSurah;
   if (Number.isInteger(data.mushafLastSurah) && data.mushafLastSurah >= 1 && data.mushafLastSurah <= 114) state.mushafLastSurah = data.mushafLastSurah;
   if (Number.isInteger(data.mushafLastAyah) && data.mushafLastAyah >= 1) state.mushafLastAyah = data.mushafLastAyah;
   if (typeof data.mushafFontScale === "number" && data.mushafFontScale >= 0.8 && data.mushafFontScale <= 1.5) state.mushafFontScale = data.mushafFontScale;
   if (data.mushafDisplayMode === 0 || data.mushafDisplayMode === 1 || data.mushafDisplayMode === 2) state.mushafDisplayMode = data.mushafDisplayMode;
+  if (data.draftTask && typeof data.draftTask === "object" && typeof data.draftTask.title === "string") {
+    state.draftTask = {
+      editId: data.draftTask.editId ? Number(data.draftTask.editId) : null,
+      title: String(data.draftTask.title).slice(0, 300),
+      notes: String(data.draftTask.notes || "").slice(0, 1000)
+    };
+  } else {
+    state.draftTask = null;
+  }
   if (Array.isArray(data.customHabits)) {
     state.customHabits = data.customHabits.slice(0, 200).filter(x => x && x.title).map((x, i) => ({
       id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
@@ -865,66 +896,157 @@ function applyLoadedSnapshot(data) {
   return true;
 }
 
-function writeIdbMirror(jsonStr) {
+function writeCookieMirror(jsonStr) {
+  try {
+    const encoded = encodeURIComponent(jsonStr);
+    const chunkSize = 3200;
+    const count = Math.ceil(encoded.length / chunkSize);
+    if (count > 8) return;
+    const sec = location.protocol === "https:" ? "; Secure" : "";
+    const attrs = `; Max-Age=31536000; Path=/; SameSite=Lax${sec}`;
+    for (let i = 0; i < count; i++) {
+      document.cookie = `${COOKIE_PREFIX}${i}=${encoded.slice(i * chunkSize, (i + 1) * chunkSize)}${attrs}`;
+    }
+    for (let i = count; i < 8; i++) {
+      document.cookie = `${COOKIE_PREFIX}${i}=; Max-Age=0; Path=/; SameSite=Lax${sec}`;
+    }
+    document.cookie = `${COOKIE_PREFIX}n=${count}${attrs}`;
+  } catch (_) {}
+}
+
+function readCookieMirror() {
+  try {
+    const parts = {};
+    for (const pair of (document.cookie || "").split(";")) {
+      const idx = pair.indexOf("=");
+      if (idx < 0) continue;
+      const k = pair.slice(0, idx).trim();
+      if (k.startsWith(COOKIE_PREFIX)) parts[k] = pair.slice(idx + 1).trim();
+    }
+    const n = Number(parts[COOKIE_PREFIX + "n"] || 0);
+    if (!n || n > 8) return null;
+    let joined = "";
+    for (let i = 0; i < n; i++) {
+      if (typeof parts[COOKIE_PREFIX + i] !== "string") return null;
+      joined += parts[COOKIE_PREFIX + i];
+    }
+    return decodeURIComponent(joined);
+  } catch (_) {
+    return null;
+  }
+}
+
+function openSharedIdb(onReady) {
   try {
     if (!window.indexedDB) return;
+    if (sharedIdb) { onReady(sharedIdb); return; }
     const req = indexedDB.open(IDB_NAME, 1);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
     };
     req.onsuccess = () => {
-      try {
-        const db = req.result;
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put(jsonStr, STORAGE_KEY);
-      } catch (_) {}
+      sharedIdb = req.result;
+      sharedIdb.onclose = () => { sharedIdb = null; };
+      sharedIdb.onversionchange = () => { try { sharedIdb.close(); } catch (_) {} sharedIdb = null; };
+      onReady(sharedIdb);
     };
   } catch (_) {}
 }
 
-function restoreFromIdbIfNeeded() {
+function writeIdbMirror(jsonStr) {
+  openSharedIdb(db => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(jsonStr, STORAGE_KEY);
+    } catch (_) { sharedIdb = null; }
+  });
+}
+
+function writeCacheMirror(jsonStr) {
   try {
-    if (!window.indexedDB) return;
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-    };
-    req.onsuccess = () => {
-      try {
-        const db = req.result;
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
-        getReq.onsuccess = () => {
-          const rawIdb = getReq.result;
-          if (!rawIdb) return;
-          const idbObj = JSON.parse(rawIdb);
-          const lsRaw = localStorage.getItem(STORAGE_KEY);
-          const lsObj = lsRaw ? JSON.parse(lsRaw) : null;
-          if (!lsObj || (idbObj.savedAt || 0) > (lsObj.savedAt || 0)) {
-            applyLoadedSnapshot(idbObj);
-            try { localStorage.setItem(STORAGE_KEY, rawIdb); } catch (_) {}
-            render();
-          }
-        };
-      } catch (_) {}
-    };
+    if (!window.caches) return;
+    caches.open(STATE_CACHE_NAME).then(cache =>
+      cache.put(STATE_CACHE_URL, new Response(jsonStr, { headers: { "Content-Type": "application/json" } }))
+    ).catch(() => {});
+  } catch (_) {}
+}
+
+function parseSnapshotSafe(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object") ? { raw, obj, ts: Number(obj.savedAt || 0) } : null;
+  } catch (_) { return null; }
+}
+
+function healSyncMirrors(raw) {
+  try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
+  writeCookieMirror(raw);
+}
+
+function reconcileAsyncMirrors() {
+  // Check IndexedDB and CacheStorage — if either has a newer savedAt than in-memory state, restore immediately
+  const maybeApply = raw => {
+    const parsed = parseSnapshotSafe(raw);
+    if (!parsed) return;
+    if (parsed.ts > lastAppliedSavedAt || (!stateDirty && lastAppliedSavedAt === 0)) {
+      applyLoadedSnapshot(parsed.obj);
+      healSyncMirrors(parsed.raw);
+      render();
+    }
+  };
+  openSharedIdb(db => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+      getReq.onsuccess = () => maybeApply(getReq.result);
+    } catch (_) {}
+  });
+  try {
+    if (window.caches) {
+      caches.open(STATE_CACHE_NAME)
+        .then(c => c.match(STATE_CACHE_URL))
+        .then(resp => resp ? resp.text() : null)
+        .then(txt => maybeApply(txt))
+        .catch(() => {});
+    }
   } catch (_) {}
 }
 
 function saveAppState() {
+  stateDirty = true;
   const payload = serializeState();
   try { localStorage.setItem(STORAGE_KEY, payload); } catch (_) {}
+  writeCookieMirror(payload);
   writeIdbMirror(payload);
+  writeCacheMirror(payload);
 }
 function saveTasksLocal() { saveAppState(); }
 
+function flushOnSuspend() {
+  // CRITICAL: Never overwrite durable user storage with empty defaults before async hydration finishes!
+  if (!stateDirty && lastAppliedSavedAt === 0) return;
+  const payload = serializeState(lastAppliedSavedAt || Date.now());
+  try { localStorage.setItem(STORAGE_KEY, payload); } catch (_) {}
+  writeCookieMirror(payload);
+  writeIdbMirror(payload);
+  writeCacheMirror(payload);
+}
+
 (function hydrateInitialState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      applyLoadedSnapshot(JSON.parse(raw));
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+  } catch (_) {}
+  try {
+    const lsSnap = parseSnapshotSafe(localStorage.getItem(STORAGE_KEY));
+    const ckSnap = parseSnapshotSafe(readCookieMirror());
+    const winner = (lsSnap && ckSnap) ? (lsSnap.ts >= ckSnap.ts ? lsSnap : ckSnap) : (lsSnap || ckSnap);
+    if (winner) {
+      applyLoadedSnapshot(winner.obj);
+      healSyncMirrors(winner.raw);
     } else {
       const legacy = JSON.parse(localStorage.getItem("mdp_ios_tasks") || "null");
       if (Array.isArray(legacy)) {
@@ -938,14 +1060,24 @@ function saveTasksLocal() { saveAppState(); }
     }
   } catch (_) {}
   state.lastDateKey = todayKey();
-  restoreFromIdbIfNeeded();
+  reconcileAsyncMirrors();
 })();
 
-window.addEventListener("pagehide", saveAppState);
+window.addEventListener("pagehide", flushOnSuspend);
+window.addEventListener("beforeunload", flushOnSuspend);
+window.addEventListener("pageshow", () => {
+  reconcileAsyncMirrors();
+  const cur = todayKey();
+  if (cur !== state.lastDateKey) { state.lastDateKey = cur; render(); }
+});
+window.addEventListener("focus", () => {
+  reconcileAsyncMirrors();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
-    saveAppState();
+    flushOnSuspend();
   } else {
+    reconcileAsyncMirrors();
     const cur = todayKey();
     if (cur !== state.lastDateKey) {
       state.lastDateKey = cur;
@@ -1281,7 +1413,7 @@ function renderMushafBodyHtml(book) {
     }).join("");
   }
   const ordered = state.mushafOrientation === 2
-    ? [...book.surahs].sort((a, b) => a.ru.localeCompare(b.ru, "ru"))
+    ? [...book.surahs].sort((a, b) => a.ru.replace(/^[‘'’]+/, "").localeCompare(b.ru.replace(/^[‘'’]+/, ""), "ru"))
     : book.surahs;
   return renderSurahRows(ordered);
 }
@@ -1375,9 +1507,17 @@ function render() {
         `).join("")}
       </div>
 
-      <div class="sec-header"><h3>Фокус дня</h3><span>${state.tasks.filter(t=>t.done).length}/${state.tasks.length}</span></div>
+      <div class="sec-header" id="goPlannerHeader" style="cursor:pointer;"><h3>Фокус дня</h3><span>${state.tasks.length ? `${state.tasks.filter(t=>t.done).length}/${state.tasks.length}` : "Добавить →"}</span></div>
       <div class="grouped-card">
-        ${state.tasks.map((t,i)=>`
+        ${state.tasks.length === 0 ? `
+          <div class="row-item" id="emptyTodayTasks" style="justify-content:space-between;">
+            <div>
+              <div style="font-size:15.5px;font-weight:600;">Добавьте задачу на сегодня</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:2px;">Нажмите, чтобы перейти в «Планы»</div>
+            </div>
+            <span style="color:var(--sub);font-size:18px;">›</span>
+          </div>
+        ` : state.tasks.map((t,i)=>`
           <div class="row-item" data-task="${Number(t.id)}">
             <div class="check-circle ${t.done?'checked':''}">${t.done?'✓':''}</div>
             <div style="font-size:16px;${t.done?'text-decoration:line-through;color:var(--sub);':''}">${escapeHtml(t.title)}</div>
@@ -1388,7 +1528,10 @@ function render() {
     `;
     document.getElementById("openCityBtn").onclick = openCityModal;
     document.getElementById("quickPlayBtn").onclick = e => { e.stopPropagation(); playSurah(SURAHS[0], SURAHS.filter(s=>s.isShort)); };
-    document.getElementById("goQuranCard").onclick = () => { state.tab = 1; render(); };
+    document.getElementById("goQuranCard").onclick = () => { state.tab = 1; saveAppState(); render(); };
+    document.getElementById("goPlannerHeader").onclick = () => { state.tab = 2; saveAppState(); render(); };
+    const et = document.getElementById("emptyTodayTasks");
+    if (et) et.onclick = () => { state.tab = 2; saveAppState(); render(); };
     document.getElementById("openShieldTodayBtn").onclick = openBlockerModal;
     root.querySelectorAll("[data-prayer]").forEach(el => el.onclick = () => {
       const id = el.dataset.prayer;
@@ -1850,7 +1993,7 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.7 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.8 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
@@ -1871,24 +2014,6 @@ function render() {
         <button class="${state.theme==='dark'?'active':''}" id="thDark">Тёмная (OLED)</button>
       </div>
     </div>
-    <div class="sec-header"><h3>Поддержать автора</h3></div>
-    <div class="grouped-card">
-      <div class="row-item" id="copyAuthorBtn">
-        <div style="flex:1;">
-          <div style="font-size:16px;font-weight:600;">💛 Банк Компаньон</div>
-          <div style="font-size:13px;color:var(--sub);margin-top:2px;">+996990300537 · Нажмите, чтобы скопировать</div>
-        </div>
-        <span id="copyAuthorBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
-      </div>
-      <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item" id="copyCardBtn">
-        <div style="flex:1;">
-          <div style="font-size:16px;font-weight:600;">💳 Карта Компаньон</div>
-          <div style="font-size:13px;color:var(--sub);margin-top:2px;">4361 5390 0718 3819 · Нажмите, чтобы скопировать</div>
-        </div>
-        <span id="copyCardBadge" style="font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:99px;">Скопировать</span>
-      </div>
-    </div>
     <div class="sec-header"><h3>Аудиотека Корана</h3></div>
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🎙 Чтец</span><span style="color:var(--sub);">Махди аш-Шишани</span></div>
@@ -1899,22 +2024,50 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.7 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.8 (iOS 14+ · Android · PWA)</span></div>
+      <div class="hairline" style="margin-left:16px;"></div>
+      <div class="row-item" id="toggleDevInfoBtn">
+        <span style="flex:1;color:var(--sub);">О разработчике</span>
+        <span id="devInfoChevron" style="color:var(--sub);font-size:13px;">Подробнее ▾</span>
+      </div>
+      <div id="devInfoBody" style="display:none;padding:2px 16px 14px;">
+        <div style="font-size:13px;line-height:1.45;color:var(--sub);margin-bottom:10px;">
+          Проект создаёт и развивает один разработчик — бесплатно и без рекламы. По мере возможностей вы можете поддержать его развитие.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="row-item" id="copyAuthorBtn" style="min-height:40px;padding:8px 11px;border-radius:10px;background:var(--surface-var);">
+            <span style="flex:1;font-size:13px;color:var(--sub);">Банк Компаньон</span>
+            <span id="copyAuthorBadge" style="font-size:13px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">+996990300537</span>
+          </div>
+          <div class="row-item" id="copyCardBtn" style="min-height:40px;padding:8px 11px;border-radius:10px;background:var(--surface-var);">
+            <span style="flex:1;font-size:13px;color:var(--sub);">Карта Компаньон</span>
+            <span id="copyCardBadge" style="font-size:13px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">4361 5390 0718 3819</span>
+          </div>
+        </div>
+      </div>
     </div>
   `;
   document.getElementById("thLight").onclick = () => { state.theme = "light"; saveAppState(); render(); };
   document.getElementById("thDark").onclick = () => { state.theme = "dark"; saveAppState(); render(); };
   document.getElementById("openBlockerSettingsBtn").onclick = openBlockerModal;
+  document.getElementById("toggleDevInfoBtn").onclick = () => {
+    const body = document.getElementById("devInfoBody");
+    const ch = document.getElementById("devInfoChevron");
+    if (!body) return;
+    const open = body.style.display !== "none";
+    body.style.display = open ? "none" : "block";
+    if (ch) ch.textContent = open ? "Подробнее ▾" : "Скрыть ▴";
+  };
   document.getElementById("copyAuthorBtn").onclick = () => {
     copyTextCompat("+996990300537", () => {
       const b = document.getElementById("copyAuthorBadge");
-      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyAuthorBadge")) document.getElementById("copyAuthorBadge").textContent = "Скопировать"; }, 2200); }
+      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyAuthorBadge")) document.getElementById("copyAuthorBadge").textContent = "+996990300537"; }, 2200); }
     });
   };
   document.getElementById("copyCardBtn").onclick = () => {
     copyTextCompat("4361539007183819", () => {
       const b = document.getElementById("copyCardBadge");
-      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyCardBadge")) document.getElementById("copyCardBadge").textContent = "Скопировать"; }, 2200); }
+      if (b) { b.textContent = "Скопировано ✓"; setTimeout(() => { if(document.getElementById("copyCardBadge")) document.getElementById("copyCardBadge").textContent = "4361 5390 0718 3819"; }, 2200); }
     });
   };
 }
@@ -1994,76 +2147,91 @@ function openHabitEditor() {
   const modal = document.getElementById("cityModal");
   const body = document.getElementById("cityModalBody");
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <button id="heCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
-      <div style="font-size:17px;font-weight:700;">Новая привычка</div>
-      <button id="heSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <input id="heTitle" placeholder="Название привычки" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
-      <input id="heSub" placeholder="Описание (необязательно)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
-    </div>
+    <form id="heForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button type="button" id="heCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
+        <div style="font-size:17px;font-weight:700;">Новая привычка</div>
+        <button type="submit" id="heSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="heTitle" placeholder="Название привычки" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
+        <input id="heSub" placeholder="Описание (необязательно)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
+      </div>
+    </form>
   `;
   modal.classList.add("open");
   const tIn = document.getElementById("heTitle");
   const sIn = document.getElementById("heSub");
   setTimeout(() => tIn.focus(), 50);
-  const doSave = () => {
+  const doSave = e => {
+    if (e) e.preventDefault();
     const val = tIn.value.trim();
     if (!val) return;
-    state.customHabits.push({ id: Date.now(), title: val, sub: sIn.value.trim() });
+    state.customHabits.push({ id: Date.now() + Math.floor(Math.random() * 1000), title: val, sub: sIn.value.trim() });
     saveAppState();
     modal.classList.remove("open");
     render();
   };
+  document.getElementById("heForm").onsubmit = doSave;
   document.getElementById("heCancel").onclick = () => modal.classList.remove("open");
-  document.getElementById("heSave").onclick = doSave;
-  tIn.onkeydown = e => { if (e.key === "Enter") doSave(); };
 }
 
 function openTaskEditor(existing) {
   const modal = document.getElementById("cityModal");
   const body = document.getElementById("cityModalBody");
   const isEdit = Boolean(existing);
+  const initTitle = isEdit ? existing.title : (state.draftTask && !state.draftTask.editId ? state.draftTask.title : "");
+  const initNotes = isEdit ? (existing.notes || "") : (state.draftTask && !state.draftTask.editId ? (state.draftTask.notes || "") : "");
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <button id="teCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
-      <div style="font-size:17px;font-weight:700;">${isEdit ? "Редактировать план" : "Новый план"}</div>
-      <button id="teSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <input id="teTitle" placeholder="Название задачи" value="${isEdit ? escapeHtml(existing.title) : ""}"
-        style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
-      <input id="teNotes" placeholder="Заметка (необязательно)" value="${isEdit ? escapeHtml(existing.notes || "") : ""}"
-        style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
-      ${isEdit ? `<button id="teDelete" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:none;background:rgba(255,69,58,0.15);color:#FF453A;font-size:15px;font-weight:600;cursor:pointer;">Удалить план</button>` : ""}
-    </div>
+    <form id="teForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button type="button" id="teCancel" style="background:none;border:none;color:var(--sub);font-size:15px;cursor:pointer;">Отмена</button>
+        <div style="font-size:17px;font-weight:700;">${isEdit ? "Редактировать план" : "Новый план"}</div>
+        <button type="submit" id="teSave" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer;">Сохранить</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="teTitle" placeholder="Название задачи" value="${escapeHtml(initTitle)}"
+          style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:16px;outline:none;" />
+        <input id="teNotes" placeholder="Заметка (необязательно)" value="${escapeHtml(initNotes)}"
+          style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-var);color:var(--text);font-size:14px;outline:none;" />
+        ${isEdit ? `<button type="button" id="teDelete" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:none;background:rgba(255,69,58,0.15);color:#FF453A;font-size:15px;font-weight:600;cursor:pointer;">Удалить план</button>` : ""}
+      </div>
+    </form>
   `;
   modal.classList.add("open");
   const titleInput = document.getElementById("teTitle");
   const notesInput = document.getElementById("teNotes");
   setTimeout(() => titleInput.focus(), 50);
-  const doSave = () => {
+  const persistDraft = () => {
+    const t = titleInput.value.trim();
+    const n = notesInput.value.trim();
+    state.draftTask = (t || n) ? { editId: isEdit ? existing.id : null, title: titleInput.value, notes: notesInput.value } : null;
+    saveAppState();
+  };
+  titleInput.oninput = persistDraft;
+  notesInput.oninput = persistDraft;
+  const doSave = e => {
+    if (e) e.preventDefault();
     const val = titleInput.value.trim();
     if (!val) return;
     if (isEdit) {
       existing.title = val;
       existing.notes = notesInput.value.trim();
     } else {
-      state.tasks.push({id: Date.now(), title: val, notes: notesInput.value.trim(), done: false});
+      state.tasks.push({id: Date.now() + Math.floor(Math.random() * 1000), title: val, notes: notesInput.value.trim(), done: false});
     }
+    state.draftTask = null;
     saveTasksLocal();
     modal.classList.remove("open");
     render();
   };
-  document.getElementById("teCancel").onclick = () => modal.classList.remove("open");
-  document.getElementById("teSave").onclick = doSave;
-  titleInput.onkeydown = e => { if (e.key === "Enter") doSave(); };
-  notesInput.onkeydown = e => { if (e.key === "Enter") doSave(); };
+  document.getElementById("teForm").onsubmit = doSave;
+  document.getElementById("teCancel").onclick = () => { state.draftTask = null; saveAppState(); modal.classList.remove("open"); };
   const delBtn = document.getElementById("teDelete");
   if (delBtn) {
     delBtn.onclick = () => {
       state.tasks = state.tasks.filter(x => x.id !== existing.id);
+      state.draftTask = null;
       saveTasksLocal();
       modal.classList.remove("open");
       render();
@@ -2186,7 +2354,7 @@ function openCityModal() {
 }
 document.getElementById("cityModal").onclick = e => { if (e.target.id==="cityModal") e.target.classList.remove("open"); };
 
-document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.tab = Number(btn.dataset.tab); render(); });
+document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.tab = Number(btn.dataset.tab); saveAppState(); render(); });
 document.getElementById("quickThemeBtn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveAppState(); render(); };
 document.getElementById("mpPlayBtn").onclick = e => { e.stopPropagation(); togglePlay(); };
 document.getElementById("mpNextBtn").onclick = e => { e.stopPropagation(); nextSurah(); };
