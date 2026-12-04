@@ -1,4 +1,5 @@
-const CACHE_NAME = "muslim-planner-v17";
+const CACHE_NAME = "muslim-planner-v18";
+const STATE_CACHE_NAME = "mdp-durable-state-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,7 +23,11 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter(k => k !== CACHE_NAME && k !== STATE_CACHE_NAME)
+          .map(k => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -30,16 +35,22 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.endsWith("__mdp_state_v2__.json")) return;
   const isHtml = event.request.mode === "navigate" || reqUrl.pathname.endsWith(".html") || reqUrl.pathname.endsWith("/");
   if (isHtml && reqUrl.origin === self.location.origin) {
+    // Stale-while-revalidate: instant zero-flicker resume after iOS Screen Time / background wake, fresh in background
     event.respondWith(
-      fetch(event.request).then(resp => {
-        if (resp && resp.status === 200) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
-        return resp;
-      }).catch(() => caches.match(event.request).then(c => c || caches.match("./app.html")))
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(event.request, { ignoreSearch: true }).then(cached => {
+          const networkPromise = fetch(event.request).then(resp => {
+            if (resp && resp.status === 200) {
+              cache.put(event.request, resp.clone());
+            }
+            return resp;
+          }).catch(() => cached || cache.match("./app.html"));
+          return cached || networkPromise;
+        })
+      )
     );
     return;
   }
