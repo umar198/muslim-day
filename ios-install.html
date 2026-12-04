@@ -16,12 +16,12 @@
 <meta property="og:url" content="https://umar198.github.io/muslim-day/ios-install.html" />
 <meta property="og:title" content="Muslim Daily Planner для iPhone (iOS 14+) — Установка без ПК" />
 <meta property="og:description" content="Установка приложения на iPhone без компьютера: 5 намазов, 44 достоверных азкара из Корана и Сунны, планы и 43 суры Корана." />
-<meta property="og:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=117" />
+<meta property="og:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=118" />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="Muslim Daily Planner для iPhone (iOS 14+)" />
 <meta name="twitter:description" content="Установка на iPhone без компьютера: 5 намазов, 44 достоверных азкара и 43 суры Корана." />
-<meta name="twitter:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=117" />
-<title>Установка на iPhone (iOS 14+) без ПК — Muslim Daily Planner v1.1.7</title>
+<meta name="twitter:image" content="https://umar198.github.io/muslim-day/icon-512.png?v=118" />
+<title>Установка на iPhone (iOS 14+) без ПК — Muslim Daily Planner v1.1.8</title>
 <style>
   :root { --bg:#050807; --card:#121816; --card-2:#18211E; --border:rgba(255,255,255,0.10); --text:#F5F5F7; --sub:#A1A8A5; --emerald:#32D74B; --gold:#D4A84B; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -54,7 +54,12 @@
   .num-gold { background:var(--gold); color:#1A1303; }
   .note { font-size:13.5px; color:var(--sub); margin-top:14px; background:rgba(0,0,0,0.28); border-radius:14px; padding:12px 14px; border:1px solid rgba(255,255,255,0.07); }
   code { background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; color:#E8F5E9; }
-  .support { background:linear-gradient(135deg,rgba(212,168,75,0.14),rgba(11,132,87,0.14)); border:1px solid rgba(212,168,75,0.34); border-radius:20px; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .dev-footer { margin-top:28px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); color:var(--sub); font-size:13px; line-height:1.55; display:flex; flex-direction:column; gap:8px; }
+  .dev-details summary { cursor:pointer; color:var(--sub); font-size:12.5px; text-decoration:underline; text-underline-offset:3px; list-style:none; display:inline-block; opacity:0.85; }
+  .dev-details summary::-webkit-details-marker { display:none; }
+  .dev-details[open] summary { margin-bottom:8px; }
+  .dev-reqs { display:flex; flex-wrap:wrap; gap:8px; }
+  .req-chip { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#D5DBD8; border-radius:10px; padding:7px 12px; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -169,17 +174,16 @@
       </div>
     </section>
 
-    <section class="support">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.05em;">💛 Поддержать автора проекта</div>
-        <div style="font-size:18px;font-weight:800;margin-top:2px;">Банк Компаньон · +996990300537</div>
-        <div style="font-size:16px;font-weight:700;margin-top:3px;color:var(--gold);">Карта Компаньон · <span style="color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">4361 5390 0718 3819</span></div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button id="copySupBtn" class="btn" style="background:linear-gradient(135deg,#E2B857,#B98928);color:#161003;padding:11px 16px;font-size:14px;">+996990300537</button>
-        <button id="copyCardBtn" class="btn" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,168,75,0.45);color:#fff;padding:11px 16px;font-size:14px;">Карта 4361 5390 0718 3819</button>
-      </div>
-    </section>
+    <footer class="dev-footer">
+      <div>Проект создаёт и развивает один разработчик — бесплатно и без рекламы. По мере возможностей вы можете поддержать его развитие.</div>
+      <details class="dev-details">
+        <summary>Реквизиты</summary>
+        <div class="dev-reqs">
+          <button type="button" id="copySupBtn" class="req-chip">Банк Компаньон · +996990300537</button>
+          <button type="button" id="copyCardBtn" class="req-chip">Карта Компаньон · 4361 5390 0718 3819</button>
+        </div>
+      </details>
+    </footer>
   </div>
 
   <script>
@@ -194,13 +198,13 @@
     document.getElementById("copySupBtn").onclick = function() {
       copyTextCompat("+996990300537", () => {
         this.textContent = "Номер скопирован ✓";
-        setTimeout(() => this.textContent = "+996990300537", 2200);
+        setTimeout(() => this.textContent = "Банк Компаньон · +996990300537", 2200);
       });
     };
     document.getElementById("copyCardBtn").onclick = function() {
       copyTextCompat("4361539007183819", () => {
         this.textContent = "Карта скопирована ✓";
-        setTimeout(() => this.textContent = "Карта 4361 5390 0718 3819", 2200);
+        setTimeout(() => this.textContent = "Карта Компаньон · 4361 5390 0718 3819", 2200);
       });
     };
   </script>
