@@ -518,8 +518,8 @@
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.1.6</span>
-  <span><strong>Muslim Daily Planner</strong> · Намазы и 43 суры</span>
+  <span class="sim-badge">v1.1.7</span>
+  <span><strong>Muslim Daily Planner</strong> · Намазы, Мусхаф и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
 </div>
@@ -757,8 +757,17 @@ const state = {
   adhkarByDate: {},
   habitsByDate: {},
   adhkarFilter: "ALL",
+  quranSection: 0,
   quranFilter: 1,
   quranQuery: "",
+  mushafOrientation: 0,
+  mushafQuery: "",
+  mushafSurah: 0,
+  mushafTargetAyah: 1,
+  mushafLastSurah: 1,
+  mushafLastAyah: 1,
+  mushafFontScale: 1.0,
+  mushafDisplayMode: 0,
   tasks: [{id:1, title:"Утренний и вечерний азкар", notes:"", done:false}, {id:2, title:"Чтение суры Аль-Мульк перед сном", notes:"", done:false}],
   customHabits: [{id:1, title:"Чтение Корана · 15 минут", sub:"Ежедневная связь с Книгой Аллаха"}],
   notif: true,
@@ -815,7 +824,11 @@ function serializeState() {
     adhkarByDate: state.adhkarByDate,
     habitsByDate: state.habitsByDate,
     customHabits: state.customHabits,
-    tasks: state.tasks
+    tasks: state.tasks,
+    mushafLastSurah: state.mushafLastSurah,
+    mushafLastAyah: state.mushafLastAyah,
+    mushafFontScale: state.mushafFontScale,
+    mushafDisplayMode: state.mushafDisplayMode
   });
 }
 
@@ -830,6 +843,10 @@ function applyLoadedSnapshot(data) {
   if (data.prayersByDate && typeof data.prayersByDate === "object") state.prayersByDate = data.prayersByDate;
   if (data.adhkarByDate && typeof data.adhkarByDate === "object") state.adhkarByDate = data.adhkarByDate;
   if (data.habitsByDate && typeof data.habitsByDate === "object") state.habitsByDate = data.habitsByDate;
+  if (Number.isInteger(data.mushafLastSurah) && data.mushafLastSurah >= 1 && data.mushafLastSurah <= 114) state.mushafLastSurah = data.mushafLastSurah;
+  if (Number.isInteger(data.mushafLastAyah) && data.mushafLastAyah >= 1) state.mushafLastAyah = data.mushafLastAyah;
+  if (typeof data.mushafFontScale === "number" && data.mushafFontScale >= 0.8 && data.mushafFontScale <= 1.5) state.mushafFontScale = data.mushafFontScale;
+  if (data.mushafDisplayMode === 0 || data.mushafDisplayMode === 1 || data.mushafDisplayMode === 2) state.mushafDisplayMode = data.mushafDisplayMode;
   if (Array.isArray(data.customHabits)) {
     state.customHabits = data.customHabits.slice(0, 200).filter(x => x && x.title).map((x, i) => ({
       id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
@@ -1075,6 +1092,211 @@ function syncPlayerUI() {
   document.getElementById("fpSpeed").textContent = `${state.speed}× Скорость`;
 }
 
+const QURAN_ARTICLES = ["ал","ар","ас","ат","аш","ан","ад","аз","al","ar","as","at","ash","an","ad","az"];
+function normQuranSearch(raw) {
+  if (!raw) return "";
+  return String(raw).trim().toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىئ]/g, "ي").replace(/ؤ/g, "و")
+    .replace(/ё/g, "е")
+    .replace(/[ьъ]/g, "")
+    .replace(/[^a-zа-я0-9\u0600-\u06FF]/gi, "")
+    .replace(/йа/g, "я").replace(/ия/g, "я").replace(/уа/g, "ва")
+    .replace(/(.)\1+/g, "$1");
+}
+function stripQuranArticle(norm) {
+  for (const p of QURAN_ARTICLES) {
+    if (norm.length >= p.length + 3 && norm.startsWith(p)) return norm.slice(p.length);
+  }
+  return norm;
+}
+function stemAfterHyphen(raw) {
+  const idx = String(raw || "").indexOf("-");
+  if (idx >= 1 && idx <= 4 && idx < raw.length - 2) return normQuranSearch(raw.slice(idx + 1));
+  return "";
+}
+function latinToCyrNorm(raw) {
+  let s = String(raw || "").trim().toLowerCase();
+  if (!/[a-z]/.test(s)) return "";
+  s = s.replace(/sh/g,"ш").replace(/kh/g,"х").replace(/dh/g,"з").replace(/th/g,"с").replace(/gh/g,"г")
+       .replace(/ch/g,"ч").replace(/ya/g,"я").replace(/yu/g,"ю").replace(/aa/g,"а").replace(/ee/g,"и").replace(/oo|ou/g,"у");
+  const mp = {a:"а",b:"б",c:"к",d:"д",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"к",r:"р",s:"с",t:"т",u:"у",v:"в",w:"в",x:"х",y:"й",z:"з"};
+  return normQuranSearch(s.split("").map(ch => mp[ch] || ch).join(""));
+}
+function scoreQuranItem(query, num, ru, meaning, ar, en, juzArr) {
+  const trimmed = String(query || "").trim();
+  if (!trimmed) return 1;
+  const qNorm = normQuranSearch(trimmed);
+  const qBare = stripQuranArticle(qNorm);
+  const qStem = stemAfterHyphen(trimmed);
+  const qLat = latinToCyrNorm(trimmed);
+  const qLatBare = qLat ? stripQuranArticle(qLat) : "";
+  const low = trimmed.toLowerCase();
+  const dMatch = trimmed.match(/\d+/);
+  const numVal = dMatch ? Number(dMatch[0]) : null;
+  if ((low.includes("джуз") || low.includes("жуз") || low.includes("juz")) && numVal !== null) {
+    return Array.isArray(juzArr) && juzArr.includes(numVal) ? 95 : 0;
+  }
+  if (numVal !== null && (qNorm === String(numVal) || low.startsWith("сура") || low.startsWith("surah"))) {
+    return num === numVal ? 120 : 0;
+  }
+  const nRu = normQuranSearch(ru), nAr = normQuranSearch(ar), nEn = normQuranSearch(en || "");
+  const candidates = Array.from(new Set([
+    nRu, stripQuranArticle(nRu), stemAfterHyphen(ru),
+    normQuranSearch(meaning), nAr, stripQuranArticle(nAr),
+    nEn, stripQuranArticle(nEn), stemAfterHyphen(en || "")
+  ].filter(Boolean)));
+  const queries = Array.from(new Set([qNorm, qBare, qStem, qLat, qLatBare].filter(Boolean)));
+  let best = 0;
+  for (const q of queries) {
+    for (const c of candidates) {
+      if (c === q) best = Math.max(best, 100);
+      else if (c.startsWith(q)) best = Math.max(best, 80);
+      else if (q.length >= 2 && c.includes(q)) best = Math.max(best, 55);
+    }
+  }
+  if (best === 0 && numVal !== null && num === numVal) best = 90;
+  return best;
+}
+function filterRecitationsList(query) {
+  const base = state.quranFilter === 1 ? SURAHS.filter(s=>s.isShort) : (state.quranFilter === 2 ? SURAHS.filter(s=>!s.isShort) : SURAHS);
+  if (!String(query || "").trim()) return base;
+  return SURAHS
+    .map(s => ({ s, sc: scoreQuranItem(query, s.num, s.ru, s.meaning, s.ar, "", []) }))
+    .filter(x => x.sc > 0)
+    .sort((a, b) => (b.sc - a.sc) || (a.s.num - b.s.num))
+    .map(x => x.s);
+}
+
+let mushafBookCache = null;
+let mushafLoading = false;
+let mushafLoadErr = "";
+function ensureMushafLoaded() {
+  if (mushafBookCache || mushafLoading) return;
+  mushafLoading = true;
+  mushafLoadErr = "";
+  fetch("./mushaf_kuliev.json")
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(data => { mushafBookCache = data; mushafLoading = false; if (state.tab === 1) render(); })
+    .catch(err => { mushafLoading = false; mushafLoadErr = String(err || "Ошибка загрузки"); if (state.tab === 1) render(); });
+}
+function openMushafSurah(num, ayah) {
+  state.quranSection = 1;
+  state.mushafSurah = Math.max(1, Math.min(114, Number(num) || 1));
+  state.mushafTargetAyah = Math.max(1, Number(ayah) || 1);
+  state.mushafLastSurah = state.mushafSurah;
+  state.mushafLastAyah = state.mushafTargetAyah;
+  saveAppState();
+  ensureMushafLoaded();
+  render();
+}
+
+function renderRecitationsListHtml(list) {
+  if (!list.length) {
+    return `<div style="padding:20px;font-size:14px;color:var(--sub);">По запросу «${escapeHtml(state.quranQuery)}» чтение не найдено. Откройте вкладку <strong>«Мусхаф · 114»</strong> — там все 114 сур.</div>`;
+  }
+  return list.map((s,i)=>{
+    const active = state.current && state.current.num === s.num;
+    return `
+      <div class="row-item" data-surah="${s.num}">
+        <div class="surah-art" style="background:${surahGrad(s.num)};">${active ? (state.playing?'♫':'⏸') : s.num}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:16px;font-weight:600;color:${active?'var(--accent)':'var(--text)'};">${s.ru} <span style="color:var(--accent);font-size:12px;">✔</span></div>
+          <div style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.meaning} · ${s.ayahs} аятов · ${fmtSec(s.sec)}</div>
+        </div>
+        <button data-read-surah="${s.num}" title="Читать в Мусхафе" style="width:32px;height:32px;border-radius:9px;border:none;background:var(--surface-var);color:var(--accent);font-size:14px;cursor:pointer;flex-shrink:0;">📖</button>
+        <div style="font-family:Georgia,serif;font-size:20px;opacity:0.9;">${s.ar}</div>
+      </div>
+      ${i<list.length-1?'<div class="hairline" style="margin-left:72px;"></div>':''}
+    `;
+  }).join("");
+}
+
+function bindRecitationRowHandlers(container, list) {
+  container.querySelectorAll("[data-surah]").forEach(r => r.onclick = () => playSurah(SURAHS.find(x=>x.num===Number(r.dataset.surah)), list));
+  container.querySelectorAll("[data-read-surah]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    openMushafSurah(Number(b.dataset.readSurah), 1);
+  });
+}
+
+function renderMushafBodyHtml(book) {
+  if (!book) {
+    if (mushafLoadErr) {
+      return `<div class="grouped-card" style="padding:20px;text-align:center;"><div style="font-size:14px;color:var(--sub);margin-bottom:10px;">Не удалось загрузить Мусхаф (${escapeHtml(mushafLoadErr)})</div><button id="retryMushafBtn" style="padding:10px 16px;border-radius:12px;border:none;background:var(--accent);color:var(--accent-on);font-weight:700;cursor:pointer;">Повторить</button></div>`;
+    }
+    return `<div class="grouped-card" style="padding:26px;text-align:center;color:var(--sub);font-size:14px;">Загрузка полного Мусхафа (Эльмир Кулиев)…</div>`;
+  }
+  const q = state.mushafQuery.trim();
+  const renderSurahRows = arr => {
+    if (!arr.length) return `<div class="grouped-card" style="padding:20px;font-size:14px;color:var(--sub);">По запросу «${escapeHtml(q)}» суры не найдены.</div>`;
+    return `<div class="grouped-card">${arr.map((s, i) => {
+      const juzTxt = s.j.length === 1 ? `Джуз ${s.j[0]}` : `Джузы ${s.j[0]}–${s.j[s.j.length-1]}`;
+      return `
+        <div class="row-item" data-msurah="${s.n}">
+          <div class="surah-art" style="width:42px;height:42px;font-size:14px;background:${surahGrad(s.n)};">${s.n}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.ru)}</div>
+            <div style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.m)} · ${s.a.length} аятов · ${juzTxt}</div>
+          </div>
+          <div style="font-family:Georgia,serif;font-size:20px;opacity:0.9;">${escapeHtml(s.ar)}</div>
+        </div>
+        ${i<arr.length-1?'<div class="hairline" style="margin-left:68px;"></div>':''}
+      `;
+    }).join("")}</div>`;
+  };
+
+  if (q) {
+    const matched = book.surahs
+      .map(s => ({ s, sc: scoreQuranItem(q, s.n, s.ru, s.m, s.ar, s.en, s.j) }))
+      .filter(x => x.sc > 0)
+      .sort((a, b) => (b.sc - a.sc) || (a.s.n - b.s.n))
+      .map(x => x.s);
+    return renderSurahRows(matched);
+  }
+  if (state.mushafOrientation === 1) {
+    return book.juz.map(j => {
+      const startS = book.surahs[j.s - 1];
+      const chips = j.surahs.slice(0, 14).map(sn => {
+        const s = book.surahs[sn - 1];
+        const ay = sn === j.s ? j.a : 1;
+        return `<button data-mjuz-surah="${sn}" data-mjuz-ayah="${ay}" style="border:none;background:var(--surface-var);color:var(--text);padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:600;cursor:pointer;">${s.n}. ${escapeHtml(s.ru)}</button>`;
+      }).join("");
+      const more = j.surahs.length > 14 ? `<span style="font-size:11px;color:var(--accent);padding:5px 6px;font-weight:700;">+ ещё ${j.surahs.length - 14}</span>` : "";
+      return `
+        <div class="grouped-card" data-mjuz-open="${j.s}" data-mjuz-start="${j.a}" style="padding:14px;margin-bottom:10px;cursor:pointer;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span style="padding:5px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800;white-space:nowrap;">Джуз ${j.j}</span>
+              <div style="min-width:0;">
+                <div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Начало: ${escapeHtml(startS.ru)} (${j.s}:${j.a})</div>
+                <div style="font-size:11.5px;color:var(--sub);">Сур в джузе: ${j.surahs.length}</div>
+              </div>
+            </div>
+            <span style="color:var(--accent);font-size:16px;font-weight:700;">→</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${chips}${more}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  const ordered = state.mushafOrientation === 2
+    ? [...book.surahs].sort((a, b) => a.ru.localeCompare(b.ru, "ru"))
+    : book.surahs;
+  return renderSurahRows(ordered);
+}
+
+function bindMushafBodyHandlers(container) {
+  const retry = container.querySelector("#retryMushafBtn");
+  if (retry) retry.onclick = () => { mushafLoadErr = ""; ensureMushafLoaded(); render(); };
+  container.querySelectorAll("[data-msurah]").forEach(el => el.onclick = () => openMushafSurah(Number(el.dataset.msurah), 1));
+  container.querySelectorAll("[data-mjuz-open]").forEach(el => el.onclick = () => openMushafSurah(Number(el.dataset.mjuzOpen), Number(el.dataset.mjuzStart)));
+  container.querySelectorAll("[data-mjuz-surah]").forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    openMushafSurah(Number(el.dataset.mjuzSurah), Number(el.dataset.mjuzAyah));
+  });
+}
+
 function render() {
   const root = document.getElementById("screenContent");
   document.getElementById("iphoneScreen").setAttribute("data-theme", state.theme);
@@ -1183,81 +1405,253 @@ function render() {
   }
 
   if (state.tab === 1) {
-    const base = state.quranFilter === 1 ? SURAHS.filter(s=>s.isShort) : (state.quranFilter === 2 ? SURAHS.filter(s=>!s.isShort) : SURAHS);
-    const q = state.quranQuery.trim().toLowerCase();
-    const list = q ? SURAHS.filter(s => s.ru.toLowerCase().includes(q) || s.meaning.toLowerCase().includes(q) || s.ar.includes(q) || String(s.num)===q) : base;
-    const featured = [1,36,55,56,67,93,112].map(n => SURAHS.find(s=>s.num===n));
-
-    root.innerHTML = `
-      <div class="eyebrow">АУДИОКОЛЛЕКЦИЯ</div>
-      <div class="large-title">Коран</div>
-      <div class="quran-hero">
-        <div class="quran-hero-img"></div><div class="quran-hero-mask"></div>
-        <div style="position:relative;z-index:2;">
-          <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;">
-            <span style="color:#D4A84B;">✦</span> ОФИЦИАЛЬНОЕ РАЗРЕШЕНИЕ · @mahldi_
-          </span>
-          <div style="font-family:Georgia,serif;font-size:26px;color:#D4A84B;margin-top:14px;">مهدي الشيشاني</div>
-          <div style="font-size:29px;font-weight:700;">Махди аш-Шишани</div>
-          <div style="font-size:13px;opacity:0.82;margin-top:4px;">30 коротких сур и суры до 20 минут · 43 записи · 3 ч 12 мин</div>
-          <div class="hero-btns">
-            <button class="hero-btn primary" id="playAllBtn">▶ Слушать</button>
-            <button class="hero-btn glass" id="shuffleAllBtn">⇄ Перемешать</button>
+    // 1. Full Mushaf Surah Reader View (Arabic + Elmir Kuliev Russian translation, NO transcription)
+    if (state.mushafSurah > 0) {
+      ensureMushafLoaded();
+      if (!mushafBookCache) {
+        root.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <button id="mBackBtn" style="padding:7px 13px;border-radius:99px;border:none;background:var(--surface-var);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">‹ Мусхаф</button>
+            <div style="font-size:16px;font-weight:700;">Загрузка суры…</div>
           </div>
-          <div style="margin-top:10px;background:rgba(255,255,255,0.11);border-radius:12px;padding:9px 12px;font-size:12px;display:flex;align-items:center;gap:8px;">
-            <span style="color:#32D74B;">✔</span> Все 43 суры доступны по HTTPS · Готово к установке на iPhone / Android
+          <div class="grouped-card" style="padding:28px;text-align:center;color:var(--sub);">Загрузка текста Корана (Эльмир Кулиев)…</div>
+        `;
+        document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; render(); };
+        return;
+      }
+      const s = mushafBookCache.surahs[state.mushafSurah - 1] || mushafBookCache.surahs[0];
+      const audioRec = SURAHS.find(x => x.num === s.n);
+      const hasBism = s.n !== 1 && s.n !== 9;
+      const juzTxt = s.j.length === 1 ? `Джуз ${s.j[0]}` : `Джузы ${s.j[0]}–${s.j[s.j.length-1]}`;
+      const arSize = Math.round(25 * state.mushafFontScale);
+      const ruSize = (15.5 * state.mushafFontScale).toFixed(1);
+
+      root.innerHTML = `
+        <div style="position:sticky;top:0;z-index:8;background:var(--bg);padding:6px 0 10px;margin:-4px 0 10px;border-bottom:0.5px solid var(--sep);">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <button id="mBackBtn" style="padding:7px 12px;border-radius:99px;border:none;background:var(--surface-var);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">‹ Мусхаф</button>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.n}. ${escapeHtml(s.ru)}</div>
+              <div style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${juzTxt} · ${s.a.length} аятов · Э. Кулиев</div>
+            </div>
+            ${audioRec ? `<button id="mPlayAudioBtn" title="Слушать суру" style="width:32px;height:32px;border-radius:9px;border:none;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;">▶</button>` : ""}
+            <button id="mFontDec" style="padding:6px 9px;border-radius:8px;border:none;background:var(--surface-var);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">А−</button>
+            <button id="mFontInc" style="padding:6px 9px;border-radius:8px;border:none;background:var(--surface-var);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">А+</button>
+          </div>
+          <div class="segmented" style="margin:0;">
+            <button class="${state.mushafDisplayMode===0?'active':''}" data-mdm="0">Араб + Перевод</button>
+            <button class="${state.mushafDisplayMode===1?'active':''}" data-mdm="1">Арабский</button>
+            <button class="${state.mushafDisplayMode===2?'active':''}" data-mdm="2">Перевод</button>
           </div>
         </div>
-      </div>
 
-      <div class="sec-header"><h3>Избранные суры</h3><span>Выбор редакции</span></div>
-      <div class="carousel">
-        ${featured.map(f=>`
-          <div class="feat-card" data-play="${f.num}" style="background:${surahGrad(f.num)};">
-            <div style="font-size:10px;font-weight:700;opacity:0.78;">СУРА ${f.num}</div>
-            <div style="font-size:30px;font-family:Georgia,serif;text-align:center;">${f.ar}</div>
-            <div>
-              <div style="font-size:14px;font-weight:700;">${f.ru}</div>
-              <div style="font-size:11px;opacity:0.8;">${f.meaning} · ${fmtSec(f.sec)}</div>
+        <div style="border-radius:20px;padding:18px;text-align:center;color:#fff;background:${surahGrad(s.n)};margin-bottom:12px;">
+          <div style="font-size:10.5px;font-weight:700;opacity:0.8;letter-spacing:0.06em;">СУРА ${s.n} · ${s.t==='M'?'МЕККАНСКАЯ':'МЕДИНСКАЯ'} · ${juzTxt.toUpperCase()}</div>
+          <div style="font-family:Georgia,serif;font-size:32px;margin:4px 0;">${escapeHtml(s.ar)}</div>
+          <div style="font-size:15px;font-weight:600;">${escapeHtml(s.ru)} — ${escapeHtml(s.m)}</div>
+          <div style="font-size:11.5px;color:#F2D28B;font-weight:700;margin-top:4px;">Перевод смыслов: Эльмир Кулиев</div>
+        </div>
+
+        ${hasBism && state.mushafDisplayMode !== 2 ? `<div style="font-family:Georgia,serif;font-size:${Math.round(23*state.mushafFontScale)}px;color:#D4A84B;text-align:center;direction:rtl;margin:8px 0 12px;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>` : ""}
+
+        ${s.a.map((ay, idx) => {
+          const [aNum, aJuz, aAr, aRu] = ay;
+          const prevJuz = idx > 0 ? s.a[idx - 1][1] : aJuz;
+          const juzBreak = idx > 0 && aJuz !== prevJuz
+            ? `<div style="text-align:center;padding:7px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;margin:10px 0;">✦ Начало Джуза ${aJuz} (сура ${s.n}, аят ${aNum})</div>`
+            : "";
+          return `
+            ${juzBreak}
+            <div id="ayah-${aNum}" data-mark-ayah="${aNum}" class="grouped-card" style="padding:14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;">${s.n}:${aNum}</span>
+                <span style="font-size:11px;font-weight:700;color:#D4A84B;">Джуз ${aJuz}</span>
+              </div>
+              ${state.mushafDisplayMode !== 2 ? `<div style="font-family:Georgia,'Times New Roman',serif;font-size:${arSize}px;line-height:1.9;text-align:right;direction:rtl;margin-bottom:${state.mushafDisplayMode===0?'10px':'0'};">${escapeHtml(aAr)}</div>` : ""}
+              ${state.mushafDisplayMode !== 1 ? `<div style="font-size:${ruSize}px;line-height:1.52;opacity:0.9;">${escapeHtml(aRu)}</div>` : ""}
             </div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
+
+        <div style="display:flex;gap:10px;margin-top:12px;">
+          ${s.n > 1 ? `<button id="mPrevSurah" style="flex:1;padding:13px;border-radius:14px;border:none;background:var(--card);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;">‹ Сура ${s.n - 1}</button>` : ""}
+          ${s.n < 114 ? `<button id="mNextSurah" style="flex:1;padding:13px;border-radius:14px;border:none;background:var(--accent);color:var(--accent-on);font-size:14px;font-weight:700;cursor:pointer;">Сура ${s.n + 1} ›</button>` : ""}
+        </div>
+      `;
+
+      document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; render(); };
+      const pa = document.getElementById("mPlayAudioBtn");
+      if (pa && audioRec) pa.onclick = () => playSurah(audioRec, SURAHS);
+      document.getElementById("mFontDec").onclick = () => { state.mushafFontScale = Math.max(0.8, Number((state.mushafFontScale - 0.1).toFixed(2))); saveAppState(); render(); };
+      document.getElementById("mFontInc").onclick = () => { state.mushafFontScale = Math.min(1.5, Number((state.mushafFontScale + 0.1).toFixed(2))); saveAppState(); render(); };
+      root.querySelectorAll("[data-mdm]").forEach(b => b.onclick = () => { state.mushafDisplayMode = Number(b.dataset.mdm); saveAppState(); render(); });
+      root.querySelectorAll("[data-mark-ayah]").forEach(el => el.onclick = () => {
+        state.mushafLastSurah = s.n;
+        state.mushafLastAyah = Number(el.dataset.markAyah);
+        saveAppState();
+      });
+      const prevBtn = document.getElementById("mPrevSurah");
+      if (prevBtn) prevBtn.onclick = () => openMushafSurah(s.n - 1, 1);
+      const nextBtn = document.getElementById("mNextSurah");
+      if (nextBtn) nextBtn.onclick = () => openMushafSurah(s.n + 1, 1);
+
+      if (state.mushafTargetAyah > 1) {
+        const targetEl = document.getElementById("ayah-" + state.mushafTargetAyah);
+        if (targetEl) setTimeout(() => targetEl.scrollIntoView({ behavior: "auto", block: "start" }), 30);
+        state.mushafTargetAyah = 1;
+      } else {
+        root.scrollTop = 0;
+      }
+      return;
+    }
+
+    // 2. Mushaf Browser Tab (114 surahs · 30 Juz · Alphabetical by name)
+    if (state.quranSection === 1) {
+      ensureMushafLoaded();
+      const lastS = mushafBookCache ? mushafBookCache.surahs[state.mushafLastSurah - 1] : null;
+      root.innerHTML = `
+        <div class="eyebrow">МУСХАФ · ЭЛЬМИР КУЛИЕВ</div>
+        <div class="large-title">Коран</div>
+        <div class="segmented">
+          <button class="" data-qsec="0">Чтения · 43</button>
+          <button class="active" data-qsec="1">Мусхаф · 114</button>
+        </div>
+
+        <div style="border-radius:24px;padding:18px;background:linear-gradient(155deg,#0C291F,#05110D);color:#fff;margin-bottom:14px;border:0.75px solid rgba(255,255,255,0.12);">
+          <div style="font-size:10.5px;font-weight:700;color:#D4A84B;letter-spacing:0.06em;">📖 МУСХАФ · ПЕРЕВОД ЭЛЬМИРА КУЛИЕВА</div>
+          <div style="font-size:22px;font-weight:800;margin-top:4px;">Священный Коран</div>
+          <div style="font-size:12.5px;opacity:0.8;margin-top:3px;">Арабский текст и смысловой перевод на русский · 114 сур · 30 джузов</div>
+          ${lastS ? `
+            <button id="mResumeBtn" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:13px;border:none;background:rgba(255,255,255,0.13);color:#fff;cursor:pointer;text-align:left;">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#32D74B;">ПРОДОЛЖИТЬ ЧТЕНИЕ</div>
+                <div style="font-size:14.5px;font-weight:700;margin-top:1px;">${lastS.n}. ${escapeHtml(lastS.ru)} · аят ${state.mushafLastAyah}</div>
+              </div>
+              <span style="font-size:16px;font-weight:700;">→</span>
+            </button>
+          ` : ""}
+        </div>
+
+        <div class="search-box">
+          <span style="color:var(--sub);">🔍</span>
+          <input id="mushafSearch" autocomplete="off" autocorrect="off" placeholder="Поиск: название, номер (1–114) или джуз (1–30)" value="${escapeHtml(state.mushafQuery)}" />
+          <button id="mushafSearchClear" style="display:${state.mushafQuery?'inline-block':'none'};background:none;border:none;color:var(--sub);font-size:16px;cursor:pointer;padding:0 4px;">✕</button>
+        </div>
+
+        <div class="segmented">
+          <button class="${state.mushafOrientation===0?'active':''}" data-mo="0">Суры 1–114</button>
+          <button class="${state.mushafOrientation===1?'active':''}" data-mo="1">Джузы 1–30</button>
+          <button class="${state.mushafOrientation===2?'active':''}" data-mo="2">По названию</button>
+        </div>
+
+        <div id="mushafListContainer">${renderMushafBodyHtml(mushafBookCache)}</div>
+      `;
+
+      root.querySelectorAll("[data-qsec]").forEach(b => b.onclick = () => { state.quranSection = Number(b.dataset.qsec); render(); });
+      root.querySelectorAll("[data-mo]").forEach(b => b.onclick = () => { state.mushafOrientation = Number(b.dataset.mo); render(); });
+      const resBtn = document.getElementById("mResumeBtn");
+      if (resBtn) resBtn.onclick = () => openMushafSurah(state.mushafLastSurah, state.mushafLastAyah);
+
+      const mListEl = document.getElementById("mushafListContainer");
+      bindMushafBodyHandlers(mListEl);
+
+      const mInput = document.getElementById("mushafSearch");
+      const mClear = document.getElementById("mushafSearchClear");
+      const updateMushafInPlace = () => {
+        mClear.style.display = state.mushafQuery ? "inline-block" : "none";
+        mListEl.innerHTML = renderMushafBodyHtml(mushafBookCache);
+        bindMushafBodyHandlers(mListEl);
+      };
+      mInput.oninput = e => { state.mushafQuery = e.target.value; updateMushafInPlace(); };
+      mClear.onclick = () => { state.mushafQuery = ""; mInput.value = ""; updateMushafInPlace(); mInput.focus(); };
+      return;
+    }
+
+    // 3. Recitations Tab (with fixed in-place search that NEVER loses focus or cursor!)
+    const list = filterRecitationsList(state.quranQuery);
+    const featured = [1,36,55,56,67,93,112].map(n => SURAHS.find(s=>s.num===n));
+    const hasQ = Boolean(state.quranQuery.trim());
+
+    root.innerHTML = `
+      <div class="eyebrow">ЧТЕНИЯ И МУСХАФ</div>
+      <div class="large-title">Коран</div>
+      <div class="segmented">
+        <button class="active" data-qsec="0">Чтения · 43</button>
+        <button class="" data-qsec="1">Мусхаф · 114</button>
       </div>
 
       <div class="search-box">
         <span style="color:var(--sub);">🔍</span>
-        <input id="quranSearch" placeholder="Поиск суры по названию или номеру" value="${escapeHtml(state.quranQuery)}" />
+        <input id="quranSearch" autocomplete="off" autocorrect="off" placeholder="Поиск чтений (напр. ас-саф, аль-мунафикун, 61)" value="${escapeHtml(state.quranQuery)}" />
+        <button id="quranSearchClear" style="display:${hasQ?'inline-block':'none'};background:none;border:none;color:var(--sub);font-size:16px;cursor:pointer;padding:0 4px;">✕</button>
       </div>
 
-      <div class="segmented">
-        <button class="${state.quranFilter===0?'active':''}" data-qf="0">Все · 43</button>
-        <button class="${state.quranFilter===1?'active':''}" data-qf="1">30 коротких</button>
-        <button class="${state.quranFilter===2?'active':''}" data-qf="2">До 20 мин</button>
-      </div>
-
-      <div class="grouped-card">
-        ${list.map((s,i)=>{
-          const active = state.current && state.current.num === s.num;
-          return `
-            <div class="row-item" data-surah="${s.num}">
-              <div class="surah-art" style="background:${surahGrad(s.num)};">${active ? (state.playing?'♫':'⏸') : s.num}</div>
-              <div style="flex:1;min-width:0;">
-                <div style="font-size:16px;font-weight:600;color:${active?'var(--accent)':'var(--text)'};">${s.ru} <span style="color:var(--accent);font-size:12px;">✔</span></div>
-                <div style="font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.meaning} · ${s.ayahs} аятов · ${fmtSec(s.sec)}</div>
-              </div>
-              <div style="font-family:Georgia,serif;font-size:21px;opacity:0.9;">${s.ar}</div>
+      <div id="recitationShowcaseWrap" style="display:${hasQ?'none':'block'};">
+        <div class="quran-hero">
+          <div class="quran-hero-img"></div><div class="quran-hero-mask"></div>
+          <div style="position:relative;z-index:2;">
+            <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;">
+              <span style="color:#D4A84B;">✦</span> ОФИЦИАЛЬНОЕ РАЗРЕШЕНИЕ · @mahldi_
+            </span>
+            <div style="font-family:Georgia,serif;font-size:26px;color:#D4A84B;margin-top:14px;">مهدي الشيشاني</div>
+            <div style="font-size:29px;font-weight:700;">Махди аш-Шишани</div>
+            <div style="font-size:13px;opacity:0.82;margin-top:4px;">30 коротких сур и суры до 20 минут · 43 записи · 3 ч 12 мин</div>
+            <div class="hero-btns">
+              <button class="hero-btn primary" id="playAllBtn">▶ Слушать</button>
+              <button class="hero-btn glass" id="shuffleAllBtn">⇄ Перемешать</button>
             </div>
-            ${i<list.length-1?'<div class="hairline" style="margin-left:72px;"></div>':''}
-          `;
-        }).join("")}
+            <div style="margin-top:10px;background:rgba(255,255,255,0.11);border-radius:12px;padding:9px 12px;font-size:12px;display:flex;align-items:center;gap:8px;">
+              <span style="color:#32D74B;">✔</span> Все 43 суры доступны по HTTPS · Готово к установке на iPhone / Android
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-header"><h3>Избранные суры</h3><span>Выбор редакции</span></div>
+        <div class="carousel">
+          ${featured.map(f=>`
+            <div class="feat-card" data-play="${f.num}" style="background:${surahGrad(f.num)};">
+              <div style="font-size:10px;font-weight:700;opacity:0.78;">СУРА ${f.num}</div>
+              <div style="font-size:30px;font-family:Georgia,serif;text-align:center;">${f.ar}</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;">${f.ru}</div>
+                <div style="font-size:11px;opacity:0.8;">${f.meaning} · ${fmtSec(f.sec)}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="segmented" style="margin-top:14px;">
+          <button class="${state.quranFilter===0?'active':''}" data-qf="0">Все · 43</button>
+          <button class="${state.quranFilter===1?'active':''}" data-qf="1">30 коротких</button>
+          <button class="${state.quranFilter===2?'active':''}" data-qf="2">До 20 мин</button>
+        </div>
       </div>
+
+      <div class="grouped-card" id="recitationResultsBox">${renderRecitationsListHtml(list)}</div>
     `;
-    document.getElementById("playAllBtn").onclick = () => { state.shuffle=false; if(list[0]) playSurah(list[0], list); };
-    document.getElementById("shuffleAllBtn").onclick = () => { state.shuffle=true; if(list.length) playSurah(list[Math.floor(Math.random()*list.length)], list); };
-    document.getElementById("quranSearch").oninput = e => { state.quranQuery = e.target.value; render(); document.getElementById("quranSearch").focus(); };
+
+    root.querySelectorAll("[data-qsec]").forEach(b => b.onclick = () => { state.quranSection = Number(b.dataset.qsec); render(); });
+    document.getElementById("playAllBtn").onclick = () => { const cur = filterRecitationsList(state.quranQuery); state.shuffle=false; if(cur[0]) playSurah(cur[0], cur); };
+    document.getElementById("shuffleAllBtn").onclick = () => { const cur = filterRecitationsList(state.quranQuery); state.shuffle=true; if(cur.length) playSurah(cur[Math.floor(Math.random()*cur.length)], cur); };
     root.querySelectorAll("[data-qf]").forEach(b => b.onclick = () => { state.quranFilter = Number(b.dataset.qf); render(); });
     root.querySelectorAll("[data-play]").forEach(c => c.onclick = () => playSurah(SURAHS.find(x=>x.num===Number(c.dataset.play)), SURAHS));
-    root.querySelectorAll("[data-surah]").forEach(r => r.onclick = () => playSurah(SURAHS.find(x=>x.num===Number(r.dataset.surah)), list));
+
+    const resultsBox = document.getElementById("recitationResultsBox");
+    const showcaseWrap = document.getElementById("recitationShowcaseWrap");
+    const qInput = document.getElementById("quranSearch");
+    const qClear = document.getElementById("quranSearchClear");
+    bindRecitationRowHandlers(resultsBox, list);
+
+    const updateRecitationsInPlace = () => {
+      const nextList = filterRecitationsList(state.quranQuery);
+      const qActive = Boolean(state.quranQuery.trim());
+      showcaseWrap.style.display = qActive ? "none" : "block";
+      qClear.style.display = qActive ? "inline-block" : "none";
+      resultsBox.innerHTML = renderRecitationsListHtml(nextList);
+      bindRecitationRowHandlers(resultsBox, nextList);
+    };
+    qInput.oninput = e => { state.quranQuery = e.target.value; updateRecitationsInPlace(); };
+    qClear.onclick = () => { state.quranQuery = ""; qInput.value = ""; updateRecitationsInPlace(); qInput.focus(); };
     return;
   }
 
@@ -1456,7 +1850,7 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.6 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.7 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
@@ -1505,7 +1899,7 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.6 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.7 (iOS 14+ · Android · PWA)</span></div>
     </div>
   `;
   document.getElementById("thLight").onclick = () => { state.theme = "light"; saveAppState(); render(); };
