@@ -511,8 +511,8 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
-    width: 100%; max-height: 72%; background: var(--card-elev);
-    border-radius: 26px 26px 0 0; padding: 18px 16px 34px; overflow-y: auto;
+    width: 100%; max-height: 84%; background: var(--card-elev);
+    border-radius: 26px 26px 0 0; padding: 18px 16px 34px; overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
 </style>
 </head>
@@ -520,7 +520,7 @@
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.1.8</span>
+  <span class="sim-badge">v1.1.9</span>
   <span><strong>Muslim Daily Planner</strong> · Намазы, Мусхаф и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
@@ -771,6 +771,8 @@ const state = {
   mushafFontScale: 1.0,
   mushafDisplayMode: 0,
   draftTask: null,
+  blockerLocked: false,
+  blockerProfileVer: 0,
   tasks: [{id:1, title:"Утренний и вечерний азкар", notes:"", done:false}, {id:2, title:"Чтение суры Аль-Мульк перед сном", notes:"", done:false}],
   customHabits: [{id:1, title:"Чтение Корана · 15 минут", sub:"Ежедневная связь с Книгой Аллаха"}],
   notif: true,
@@ -845,7 +847,9 @@ function serializeState(forcedSavedAt) {
     mushafLastAyah: state.mushafLastAyah,
     mushafFontScale: state.mushafFontScale,
     mushafDisplayMode: state.mushafDisplayMode,
-    draftTask: state.draftTask
+    draftTask: state.draftTask,
+    blockerLocked: Boolean(state.blockerLocked),
+    blockerProfileVer: Number(state.blockerProfileVer || 0)
   });
 }
 
@@ -880,6 +884,8 @@ function applyLoadedSnapshot(data) {
   } else {
     state.draftTask = null;
   }
+  if (typeof data.blockerLocked === "boolean") state.blockerLocked = data.blockerLocked;
+  if (Number.isInteger(data.blockerProfileVer) && data.blockerProfileVer >= 0) state.blockerProfileVer = data.blockerProfileVer;
   if (Array.isArray(data.customHabits)) {
     state.customHabits = data.customHabits.slice(0, 200).filter(x => x && x.title).map((x, i) => ({
       id: Number.isFinite(Number(x.id)) ? Number(x.id) : (i + 1),
@@ -1487,8 +1493,8 @@ function render() {
         <div style="width:42px;height:42px;border-radius:12px;background:rgba(50,215,75,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛡</div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:10px;font-weight:700;color:#D4A84B;letter-spacing:0.04em;">ПОМОЩЬ МУСУЛЬМАНАМ</div>
-          <div style="font-size:16px;font-weight:700;margin-top:1px;">Блокировщик</div>
-          <div style="font-size:12px;opacity:0.76;">Стоп TikTok/Reels/Shorts и защита</div>
+          <div style="font-size:16px;font-weight:700;margin-top:1px;">Умный блокировщик</div>
+          <div style="font-size:12px;opacity:0.76;">Только нежелательные сайты · YouTube, Telegram и WhatsApp работают</div>
         </div>
         <span style="opacity:0.7;font-size:18px;">›</span>
       </div>
@@ -1995,7 +2001,7 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.8 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.9 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
@@ -2026,7 +2032,7 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.8 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.9 (iOS 14+ · Android · PWA)</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
       <div class="row-item" id="toggleDevInfoBtn">
         <span style="flex:1;color:var(--sub);">О разработчике</span>
@@ -2267,8 +2273,17 @@ const BLOCKER_WARNINGS = [
     final: true
   }
 ];
+const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=119";
+const CURRENT_BLOCKER_VER = 2;
 function isBlockerLocked() {
+  if (state.blockerLocked) return true;
   try { return localStorage.getItem("mdp_ios_blocker_locked") === "1"; } catch(_) { return false; }
+}
+function markBlockerProfileInstalled() {
+  state.blockerLocked = true;
+  state.blockerProfileVer = CURRENT_BLOCKER_VER;
+  try { localStorage.setItem("mdp_ios_blocker_locked", "1"); } catch(_) {}
+  saveAppState();
 }
 function openBlockerWarning(stepIdx) {
   const modal = document.getElementById("cityModal");
@@ -2292,39 +2307,93 @@ function openBlockerModal() {
   const modal = document.getElementById("cityModal");
   const body = document.getElementById("cityModalBody");
   const active = isBlockerLocked();
+  const needsUpdate = active && Number(state.blockerProfileVer || 0) < CURRENT_BLOCKER_VER;
   body.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div>
-        <div style="font-size:10px;font-weight:700;color:#D4A84B;">ПОМОЩЬ МУСУЛЬМАНАМ</div>
-        <div style="font-size:20px;font-weight:800;">Блокировщик</div>
+        <div style="font-size:10px;font-weight:700;color:#D4A84B;letter-spacing:0.04em;">ПОМОЩЬ МУСУЛЬМАНАМ · v2</div>
+        <div style="font-size:20px;font-weight:800;">Умный блокировщик</div>
       </div>
-      <button id="bmClose" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;">✕</button>
+      <button id="bmClose" style="background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer;padding:4px 8px;">✕</button>
     </div>
+
+    ${needsUpdate ? `
+      <div style="margin-bottom:12px;padding:11px 13px;border-radius:14px;background:rgba(212,168,75,0.14);border:1px solid rgba(212,168,75,0.38);font-size:12.5px;line-height:1.45;">
+        <strong>Вышел исправленный фильтр v2:</strong> YouTube, Telegram и WhatsApp теперь работают свободно. Нажмите «Обновить фильтр v2» ниже — новый профиль автоматически заменит старый.
+      </div>
+    ` : ""}
+
     <div class="grouped-card" style="padding:14px;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div>
-          <div style="font-size:16px;font-weight:700;">🔒 Блокировщик</div>
-          <div style="font-size:12px;color:${active ? "var(--accent)" : "var(--sub)"};margin-top:2px;">${active ? "Включён и защищён от отключения ✓" : "Нажмите, чтобы включить на iPhone"}</div>
-        </div>
-        <button id="bmToggle" style="padding:9px 14px;border-radius:12px;border:none;background:${active ? "rgba(50,215,75,0.18)" : "var(--accent)"};color:${active ? "var(--accent)" : "var(--accent-on)"};font-weight:700;font-size:13px;cursor:pointer;">${active ? "Вкл ✓" : "Включить"}</button>
+      <div style="font-size:15.5px;font-weight:700;margin-bottom:8px;">1. Фильтр нежелательных сайтов</div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.4;margin-bottom:12px;">
+        <div><span style="color:var(--accent);font-weight:700;">✓ Блокирует:</span> <span style="color:var(--sub);">только нежелательные сайты во всех браузерах iPhone</span></div>
+        <div><span style="color:var(--accent);font-weight:700;">✓ Оставляет открытым:</span> <span style="color:var(--text);font-weight:600;">YouTube, Telegram, WhatsApp, Instagram, звонки и обычные сайты</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <a id="bmInstallLink" href="${BLOCKER_PROFILE_URL}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:170px;text-align:center;text-decoration:none;padding:11px 14px;border-radius:12px;background:var(--accent);color:var(--accent-on);font-weight:700;font-size:13.5px;display:inline-block;">
+          ${active ? "Обновить фильтр (v2)" : "Включить умный фильтр (v2)"}
+        </a>
+        ${active ? `<button id="bmStatusBtn" style="padding:11px 12px;border-radius:12px;border:none;background:var(--surface-var);color:var(--sub);font-weight:600;font-size:12.5px;cursor:pointer;">Вкл ✓</button>` : ""}
+      </div>
+      <div style="font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.4;">
+        После нажатия выберите «Разрешить» → откройте <strong>Настройки → Профиль загружен → Установить</strong>.
       </div>
     </div>
-    <div class="grouped-card" style="padding:14px;">
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px;">🚫 Стоп TikTok, Reels и YouTube Shorts</div>
-      <div style="font-size:12.5px;color:var(--sub);line-height:1.45;">На iPhone: откройте <strong>Настройки → Экранное время → Лимиты приложений → Добавить лимит</strong> (TikTok, Instagram, YouTube) → поставьте <strong>1 мин</strong> и включите «Блокировка в конце лимита».</div>
+
+    <div class="grouped-card" style="padding:14px;margin-bottom:12px;">
+      <div style="font-size:15.5px;font-weight:700;margin-bottom:4px;">2. Короткие видео — только точечно</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.4;margin-bottom:10px;">
+        Отключайте только короткие ленты — <strong>обычный YouTube, Telegram и WhatsApp остаются полностью открытыми</strong>:
+      </div>
+
+      <details style="margin-bottom:8px;padding:10px 11px;border-radius:12px;background:var(--surface-var);">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:700;list-style:none;">🎬 YouTube без Shorts (обычный YouTube работает) ▾</summary>
+        <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-top:8px;">
+          <div style="color:var(--text);font-weight:600;margin-bottom:5px;">Важно: не ставьте лимит «Экранного времени» на YouTube — это закроет весь YouTube!</div>
+          • <strong>Лучший способ на iPhone:</strong> установите бесплатное расширение Safari <strong>«Unhook»</strong> или <strong>«Shorts Blocker»</strong> из App Store → <em>Настройки → Safari → Расширения</em> → включите «Скрыть Shorts». Обычные видео и лекции на YouTube работают на 100%, а Shorts исчезают.<br/>
+          • <strong>В приложении YouTube:</strong> на полке Shorts нажмите <strong>⋮ → Показывать меньше Shorts</strong>.
+        </div>
+      </details>
+
+      <details style="margin-bottom:8px;padding:10px 11px;border-radius:12px;background:var(--surface-var);">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:700;list-style:none;">🎵 Только TikTok (без блокировки Telegram и WhatsApp) ▾</summary>
+        <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-top:8px;">
+          • Откройте <strong>Настройки → Экранное время → Лимиты приложений → Добавить лимит</strong>.<br/>
+          • Раскройте папку «Социальные сети» и отметьте галочкой <strong>ТОЛЬКО TikTok</strong> → <strong>1 мин</strong> → «Блокировка в конце лимита».<br/>
+          <div style="color:var(--text);font-weight:600;margin-top:5px;">Не отмечайте всю папку «Социальные сети» целиком — иначе iPhone заблокирует Telegram и WhatsApp!</div>
+        </div>
+      </details>
+
+      <details style="padding:10px 11px;border-radius:12px;background:var(--surface-var);">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:700;list-style:none;">📷 Instagram (Директ и переписка остаются) ▾</summary>
+        <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-top:8px;">
+          • Если общаетесь в Директе, не ставьте лимит 1 минута на весь Instagram — задайте комфортный лимит (например, 15–20 мин) только на Instagram. На Telegram и WhatsApp это не влияет.
+        </div>
+      </details>
     </div>
+
+    <details class="grouped-card" style="padding:12px 14px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--sub);list-style:none;">🔧 Если раньше блокировало YouTube, Telegram или WhatsApp ▾</summary>
+      <div style="font-size:12px;color:var(--sub);line-height:1.5;margin-top:8px;">
+        1. Нажмите <strong>«Обновить фильтр (v2)»</strong> выше — новый профиль автоматически заменит старый и вернёт YouTube, Telegram и WhatsApp.<br/>
+        2. Проверьте <strong>Настройки → Основные → Управление устройством</strong>: оставьте только <strong>«Muslim Planner — Блокировщик (v2)»</strong>, лишние старые профили удалите.<br/>
+        3. Проверьте <strong>Настройки → Экранное время → Лимиты приложений</strong>: если ранее ставили лимит на <strong>YouTube</strong> или всю папку <strong>«Социальные сети»</strong> — удалите его и при желании оставьте лимит только на <strong>TikTok</strong>.
+      </div>
+    </details>
   `;
   modal.classList.add("open");
   document.getElementById("bmClose").onclick = () => modal.classList.remove("open");
-  document.getElementById("bmToggle").onclick = () => {
-    if (isBlockerLocked()) {
-      openBlockerWarning(0);
-    } else {
-      try { localStorage.setItem("mdp_ios_blocker_locked", "1"); } catch(_) {}
-      window.location.href = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig";
-      setTimeout(() => { modal.classList.remove("open"); render(); }, 600);
-    }
-  };
+  const installLink = document.getElementById("bmInstallLink");
+  if (installLink) {
+    installLink.onclick = () => {
+      markBlockerProfileInstalled();
+      setTimeout(() => render(), 500);
+    };
+  }
+  const statusBtn = document.getElementById("bmStatusBtn");
+  if (statusBtn) {
+    statusBtn.onclick = () => openBlockerWarning(0);
+  }
 }
 
 function openCityModal() {
