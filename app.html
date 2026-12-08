@@ -521,7 +521,7 @@
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.2.2</span>
+  <span class="sim-badge">v1.2.3</span>
   <span><strong>Muslim Daily Planner</strong> · Намазы, Мусхаф и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
@@ -2033,7 +2033,7 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.2.2 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.2.3 (iOS 14+ · Android · PWA)</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
       <div class="row-item" id="toggleDevInfoBtn">
         <span style="flex:1;color:var(--sub);">О разработчике</span>
@@ -2279,7 +2279,7 @@ const BLOCKER_WARNINGS = [
     final: true
   }
 ];
-const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=122";
+const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=123";
 const CURRENT_BLOCKER_VER = 2;
 function isBlockerLocked() {
   if (state.blockerLocked) return true;
@@ -2451,9 +2451,81 @@ updateClock();
 setInterval(updateClock, 15000);
 render();
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
+const APP_WEB_BUILD = 23;
+(function initAutoUpdate() {
+  let swReg = null;
+  let lastCheckMs = 0;
+  let pendingReload = false;
+  let reloaded = false;
+  const hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+
+  function canReloadQuietly() {
+    const el = document.activeElement;
+    const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA");
+    const playing = typeof audio !== "undefined" && audio && !audio.paused && !audio.ended;
+    return !typing && !playing;
+  }
+
+  function performSafeReload() {
+    if (reloaded) return;
+    if (!canReloadQuietly()) {
+      pendingReload = true;
+      return;
+    }
+    reloaded = true;
+    try { if (typeof flushOnSuspend === "function") flushOnSuspend(); } catch (_) {}
+    window.location.reload();
+  }
+
+  document.addEventListener("focusout", () => { if (pendingReload) setTimeout(performSafeReload, 350); });
+  if (typeof audio !== "undefined" && audio) {
+    audio.addEventListener("pause", () => { if (pendingReload) setTimeout(performSafeReload, 350); });
+    audio.addEventListener("ended", () => { if (pendingReload) setTimeout(performSafeReload, 350); });
+  }
+
+  async function checkLatestWebBuild(force) {
+    const now = Date.now();
+    if (!force && now - lastCheckMs < 60000) return;
+    lastCheckMs = now;
+    try { if (swReg) swReg.update().catch(() => {}); } catch (_) {}
+    try {
+      const resp = await fetch("./version.json?t=" + now, { cache: "no-store" });
+      if (!resp.ok) return;
+      const info = await resp.json();
+      if (info && Number(info.webBuild) > APP_WEB_BUILD) {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter(k => k !== "mdp-durable-state-v1").map(k => caches.delete(k)));
+        }
+        if (swReg) { try { await swReg.update(); } catch (_) {} }
+        performSafeReload();
+      }
+    } catch (_) {}
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) performSafeReload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+        .then(r => { swReg = r; checkLatestWebBuild(true); })
+        .catch(() => { checkLatestWebBuild(true); });
+    });
+  } else {
+    window.addEventListener("load", () => checkLatestWebBuild(true));
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (pendingReload) performSafeReload();
+      else checkLatestWebBuild(false);
+    }
+  });
+  window.addEventListener("pageshow", e => {
+    if (e.persisted) checkLatestWebBuild(false);
+  });
+})();
 </script>
 </body>
 </html>
