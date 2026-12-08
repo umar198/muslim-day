@@ -514,13 +514,14 @@
     width: 100%; max-height: 84%; background: var(--card-elev);
     border-radius: 26px 26px 0 0; padding: 18px 16px 34px; overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
+  .ayah-card { content-visibility: auto; contain-intrinsic-size: 160px; }
 </style>
 </head>
 <body>
 
 <div class="sim-bar">
   <img src="favicon-32.png" alt="Muslim Daily Planner" style="width:24px;height:24px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.35);" />
-  <span class="sim-badge">v1.1.9</span>
+  <span class="sim-badge">v1.2.0</span>
   <span><strong>Muslim Daily Planner</strong> · Намазы, Мусхаф и 43 суры</span>
   <button class="sim-btn" id="quickThemeBtn">Тема: Светлая / Тёмная</button>
   <a href="./index.html" class="sim-btn" style="text-decoration:none;background:#32D74B;color:#03210b;">⬇ Скачать приложение</a>
@@ -1567,7 +1568,7 @@ function render() {
           </div>
           <div class="grouped-card" style="padding:28px;text-align:center;color:var(--sub);">Загрузка текста Корана (Эльмир Кулиев)…</div>
         `;
-        document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; render(); };
+        document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; saveAppState(); render(); };
         return;
       }
       const s = mushafBookCache.surahs[state.mushafSurah - 1] || mushafBookCache.surahs[0];
@@ -1613,7 +1614,7 @@ function render() {
             : "";
           return `
             ${juzBreak}
-            <div id="ayah-${aNum}" data-mark-ayah="${aNum}" class="grouped-card" style="padding:14px;margin-bottom:10px;">
+            <div id="ayah-${aNum}" data-mark-ayah="${aNum}" class="grouped-card ayah-card" style="padding:14px;margin-bottom:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span style="padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;">${s.n}:${aNum}</span>
                 <span style="font-size:11px;font-weight:700;color:#D4A84B;">Джуз ${aJuz}</span>
@@ -1630,7 +1631,7 @@ function render() {
         </div>
       `;
 
-      document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; render(); };
+      document.getElementById("mBackBtn").onclick = () => { state.mushafSurah = 0; saveAppState(); render(); };
       const pa = document.getElementById("mPlayAudioBtn");
       if (pa && audioRec) pa.onclick = () => playSurah(audioRec, SURAHS);
       document.getElementById("mFontDec").onclick = () => { state.mushafFontScale = Math.max(0.8, Number((state.mushafFontScale - 0.1).toFixed(2))); saveAppState(); render(); };
@@ -2001,7 +2002,7 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.1.9 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.2.0 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
@@ -2032,7 +2033,7 @@ function render() {
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.1.9 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.2.0 (iOS 14+ · Android · PWA)</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
       <div class="row-item" id="toggleDevInfoBtn">
         <span style="flex:1;color:var(--sub);">О разработчике</span>
@@ -2210,16 +2211,21 @@ function openTaskEditor(existing) {
   const titleInput = document.getElementById("teTitle");
   const notesInput = document.getElementById("teNotes");
   setTimeout(() => titleInput.focus(), 50);
+  let draftSaveTimer = null;
   const persistDraft = () => {
     const t = titleInput.value.trim();
     const n = notesInput.value.trim();
     state.draftTask = (t || n) ? { editId: isEdit ? existing.id : null, title: titleInput.value, notes: notesInput.value } : null;
-    saveAppState();
+    stateDirty = true;
+    try { localStorage.setItem(STORAGE_KEY, serializeState()); } catch (_) {}
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = setTimeout(() => saveAppState(), 260);
   };
   titleInput.oninput = persistDraft;
   notesInput.oninput = persistDraft;
   const doSave = e => {
     if (e) e.preventDefault();
+    clearTimeout(draftSaveTimer);
     const val = titleInput.value.trim();
     if (!val) return;
     if (isEdit) {
@@ -2273,7 +2279,7 @@ const BLOCKER_WARNINGS = [
     final: true
   }
 ];
-const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=119";
+const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=120";
 const CURRENT_BLOCKER_VER = 2;
 function isBlockerLocked() {
   if (state.blockerLocked) return true;
