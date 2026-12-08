@@ -1,0 +1,8 @@
+{
+  "versionName": "1.2.3",
+  "versionCode": 17,
+  "webBuild": 23,
+  "apkUrl": "https://github.com/umar198/muslim-day/releases/download/v1.2.3/MuslimDailyPlanner-v1.2.3-Android.apk",
+  "apkSha256": "5589bcc3b8659e9e4869283afdcde4ee842ebcadff0b046e2efd3b0a32a14d2f",
+  "notes": "Встроенное автообновление внутри приложения (в 1 нажатие на Android и автоматическое на iPhone), а также полностью исправлена работа WhatsApp, звонков и других приложений при включённом блокировщике."
+}
