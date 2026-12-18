@@ -1,8 +1,8 @@
 {
-  "versionName": "1.2.3",
-  "versionCode": 17,
-  "webBuild": 23,
-  "apkUrl": "https://github.com/umar198/muslim-day/releases/download/v1.2.3/MuslimDailyPlanner-v1.2.3-Android.apk",
-  "apkSha256": "5589bcc3b8659e9e4869283afdcde4ee842ebcadff0b046e2efd3b0a32a14d2f",
-  "notes": "Встроенное автообновление внутри приложения (в 1 нажатие на Android и автоматическое на iPhone), а также полностью исправлена работа WhatsApp, звонков и других приложений при включённом блокировщике."
+  "versionName": "1.3.0",
+  "versionCode": 18,
+  "webBuild": 24,
+  "apkUrl": "https://github.com/umar198/muslim-day/releases/download/v1.3.0/MuslimDailyPlanner-v1.3.0-Android.apk",
+  "apkSha256": "2f6795f4d7144c15753170d6929d76938de74ec4751420c06e7039f04d6da96c",
+  "notes": "Новое в v1.3.0: компас Киблы офлайн (азимут и расстояние до Каабы), Шурук и прогресс-бар между намазами, закладки/копирование/автосохранение позиции чтения в Мусхафе, свободный тасбих с откликом, 33 города с поиском, перенос задач на завтра, полный бэкап (SHA-256) и надёжные напоминания о намазах после перезагрузки."
 }

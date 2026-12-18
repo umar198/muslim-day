@@ -693,18 +693,37 @@ const SURAHS = [
 const CITIES = [
   {name:"Бишкек", lat:42.8746, lon:74.5698, tz:6, iana:"Asia/Bishkek"},
   {name:"Ош", lat:40.5140, lon:72.8161, tz:6, iana:"Asia/Bishkek"},
+  {name:"Джалал-Абад", lat:40.9333, lon:73.0000, tz:6, iana:"Asia/Bishkek"},
+  {name:"Каракол", lat:42.4907, lon:78.3936, tz:6, iana:"Asia/Bishkek"},
+  {name:"Нарын", lat:41.4287, lon:76.0000, tz:6, iana:"Asia/Bishkek"},
+  {name:"Талас", lat:42.5228, lon:72.2427, tz:6, iana:"Asia/Bishkek"},
+  {name:"Баткен", lat:40.0626, lon:70.8194, tz:6, iana:"Asia/Bishkek"},
+  {name:"Токмок", lat:42.8419, lon:75.3015, tz:6, iana:"Asia/Bishkek"},
+  {name:"Чолпон-Ата", lat:42.6494, lon:77.0823, tz:6, iana:"Asia/Bishkek"},
   {name:"Грозный", lat:43.3178, lon:45.6949, tz:3, iana:"Europe/Moscow"},
   {name:"Махачкала", lat:42.9849, lon:47.5047, tz:3, iana:"Europe/Moscow"},
+  {name:"Нальчик", lat:43.4853, lon:43.6071, tz:3, iana:"Europe/Moscow"},
+  {name:"Черкесск", lat:44.2269, lon:42.0468, tz:3, iana:"Europe/Moscow"},
   {name:"Алматы", lat:43.2389, lon:76.8897, tz:5, iana:"Asia/Almaty"},
   {name:"Астана", lat:51.1605, lon:71.4704, tz:5, iana:"Asia/Almaty"},
+  {name:"Шымкент", lat:42.3417, lon:69.5901, tz:5, iana:"Asia/Almaty"},
+  {name:"Актау", lat:43.6481, lon:51.1722, tz:5, iana:"Asia/Aqtau"},
   {name:"Ташкент", lat:41.2995, lon:69.2401, tz:5, iana:"Asia/Tashkent"},
   {name:"Душанбе", lat:38.5598, lon:68.7870, tz:5, iana:"Asia/Dushanbe"},
+  {name:"Баку", lat:40.4093, lon:49.8671, tz:4, iana:"Asia/Baku"},
   {name:"Москва", lat:55.7558, lon:37.6173, tz:3, iana:"Europe/Moscow"},
+  {name:"Санкт-Петербург", lat:59.9343, lon:30.3351, tz:3, iana:"Europe/Moscow"},
   {name:"Казань", lat:55.7963, lon:49.1088, tz:3, iana:"Europe/Moscow"},
+  {name:"Уфа", lat:54.7388, lon:55.9721, tz:5, iana:"Asia/Yekaterinburg"},
   {name:"Стамбул", lat:41.0082, lon:28.9784, tz:3, iana:"Europe/Istanbul"},
   {name:"Мекка", lat:21.3891, lon:39.8579, tz:3, iana:"Asia/Riyadh"},
   {name:"Медина", lat:24.5247, lon:39.5692, tz:3, iana:"Asia/Riyadh"},
-  {name:"Дубай", lat:25.2048, lon:55.2708, tz:4, iana:"Asia/Dubai"}
+  {name:"Дубай", lat:25.2048, lon:55.2708, tz:4, iana:"Asia/Dubai"},
+  {name:"Доха", lat:25.2854, lon:51.5310, tz:4, iana:"Asia/Qatar"},
+  {name:"Каир", lat:30.0444, lon:31.2357, tz:2, iana:"Africa/Cairo"},
+  {name:"Лондон", lat:51.5072, lon:-0.1276, tz:0, iana:"Europe/London"},
+  {name:"Берлин", lat:52.5200, lon:13.4050, tz:1, iana:"Europe/Berlin"},
+  {name:"Куала-Лумпур", lat:3.1390, lon:101.6869, tz:8, iana:"Asia/Kuala_Lumpur"}
 ];
 
 const ADHKAR_PERIODS = [
@@ -771,6 +790,8 @@ const state = {
   mushafLastAyah: 1,
   mushafFontScale: 1.0,
   mushafDisplayMode: 0,
+  mushafBookmarks: [],
+  tasbih: {label:"Субханаллах", count:0, target:33},
   draftTask: null,
   blockerLocked: false,
   blockerProfileVer: 0,
@@ -848,6 +869,8 @@ function serializeState(forcedSavedAt) {
     mushafLastAyah: state.mushafLastAyah,
     mushafFontScale: state.mushafFontScale,
     mushafDisplayMode: state.mushafDisplayMode,
+    mushafBookmarks: Array.isArray(state.mushafBookmarks) ? state.mushafBookmarks.slice(0, 500) : [],
+    tasbih: state.tasbih,
     draftTask: state.draftTask,
     blockerLocked: Boolean(state.blockerLocked),
     blockerProfileVer: Number(state.blockerProfileVer || 0)
@@ -870,12 +893,25 @@ function applyLoadedSnapshot(data) {
   if (data.adhkarByDate && typeof data.adhkarByDate === "object") state.adhkarByDate = data.adhkarByDate;
   if (data.habitsByDate && typeof data.habitsByDate === "object") state.habitsByDate = data.habitsByDate;
   if (data.quranSection === 0 || data.quranSection === 1) state.quranSection = data.quranSection;
-  if (data.mushafOrientation === 0 || data.mushafOrientation === 1 || data.mushafOrientation === 2) state.mushafOrientation = data.mushafOrientation;
+  if (data.mushafOrientation === 0 || data.mushafOrientation === 1 || data.mushafOrientation === 2 || data.mushafOrientation === 3) state.mushafOrientation = data.mushafOrientation;
   if (Number.isInteger(data.mushafSurah) && data.mushafSurah >= 0 && data.mushafSurah <= 114) state.mushafSurah = data.mushafSurah;
   if (Number.isInteger(data.mushafLastSurah) && data.mushafLastSurah >= 1 && data.mushafLastSurah <= 114) state.mushafLastSurah = data.mushafLastSurah;
   if (Number.isInteger(data.mushafLastAyah) && data.mushafLastAyah >= 1) state.mushafLastAyah = data.mushafLastAyah;
   if (typeof data.mushafFontScale === "number" && data.mushafFontScale >= 0.8 && data.mushafFontScale <= 1.5) state.mushafFontScale = data.mushafFontScale;
   if (data.mushafDisplayMode === 0 || data.mushafDisplayMode === 1 || data.mushafDisplayMode === 2) state.mushafDisplayMode = data.mushafDisplayMode;
+  if (Array.isArray(data.mushafBookmarks)) {
+    const bmRe = /^(?:[1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d{0,2}$/;
+    state.mushafBookmarks = Array.from(new Set(data.mushafBookmarks.filter(x => typeof x === "string" && bmRe.test(x)))).slice(0, 500);
+  }
+  if (data.tasbih && typeof data.tasbih === "object") {
+    const tgt = Number(data.tasbih.target);
+    const cnt = Number(data.tasbih.count);
+    state.tasbih = {
+      label: typeof data.tasbih.label === "string" && data.tasbih.label.trim() ? data.tasbih.label.slice(0, 60) : "Субханаллах",
+      target: Number.isFinite(tgt) && tgt >= 1 && tgt <= 10000 ? Math.floor(tgt) : 33,
+      count: Number.isFinite(cnt) && cnt >= 0 && cnt <= 10000 ? Math.floor(cnt) : 0
+    };
+  }
   if (data.draftTask && typeof data.draftTask === "object" && typeof data.draftTask.title === "string") {
     state.draftTask = {
       editId: data.draftTask.editId ? Number(data.draftTask.editId) : null,
@@ -1129,6 +1165,9 @@ function calcPrayers(city, shadowFactor) {
   const ha = ang => deg(Math.acos((Math.sin(rad(-ang)) - Math.sin(rad(city.lat))*Math.sin(rad(decl))) / (Math.cos(rad(city.lat))*Math.cos(rad(decl))))) / 15;
   const asrAlt = Math.atan(1 / (shadowFactor + Math.tan(rad(Math.abs(city.lat - decl)))));
   const asrHa = deg(Math.acos((Math.sin(asrAlt) - Math.sin(rad(city.lat))*Math.sin(rad(decl))) / (Math.cos(rad(city.lat))*Math.cos(rad(decl))))) / 15;
+  const sunriseTotal = Math.round((noon - ha(0.833)) * 60);
+  const sunriseStr = `${String(Math.floor(sunriseTotal/60)%24).padStart(2,"0")}:${String(sunriseTotal%60).padStart(2,"0")}`;
+  calcPrayers._lastSunrise = sunriseStr;
   const list = [
     {id:"FAJR", ru:"Фаджр", sub:"Рассветный намаз", h: noon - ha(18), sky:"linear-gradient(135deg,#1E225D,#D57B6E)"},
     {id:"DHUHR", ru:"Зухр", sub:"Полуденный намаз", h: noon + 1/60, sky:"linear-gradient(135deg,#0A66C2,#56B4F5)"},
@@ -1142,6 +1181,21 @@ function calcPrayers(city, shadowFactor) {
     const mins = String(totalMin%60).padStart(2,"0");
     return {...p, time:`${hh}:${mins}`, totalMin};
   });
+}
+
+function calcQibla(city) {
+  const rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
+  const lat1 = rad(city.lat), lon1 = rad(city.lon);
+  const lat2 = rad(21.422487), lon2 = rad(39.826206);
+  const dLon = lon2 - lon1, dLat = lat2 - lat1;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  const bearing = ((deg(Math.atan2(y, x)) % 360) + 360) % 360;
+  const h = Math.sin(dLat/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+  const distKm = 2 * 6371 * Math.asin(Math.sqrt(Math.min(1, Math.max(0, h))));
+  const dirs = ["С","СВ","В","ЮВ","Ю","ЮЗ","З","СЗ"];
+  const cardinal = dirs[Math.floor((bearing + 22.5) / 45) % 8];
+  return { bearing, distKm, cardinal };
 }
 
 function stopAndClosePlayer() {
@@ -1395,6 +1449,32 @@ function renderMushafBodyHtml(book) {
       .map(x => x.s);
     return renderSurahRows(matched);
   }
+  if (state.mushafOrientation === 3) {
+    const bmList = (state.mushafBookmarks || []).map(key => {
+      const [sn, an] = key.split(":").map(Number);
+      const sObj = book.surahs[sn - 1];
+      if (!sObj) return null;
+      const aObj = sObj.a.find(x => x[0] === an);
+      if (!aObj) return null;
+      return { sObj, aObj };
+    }).filter(Boolean).sort((a, b) => (a.sObj.n - b.sObj.n) || (a.aObj[0] - b.aObj[0]));
+    if (!bmList.length) {
+      return `<div class="grouped-card" style="padding:22px;text-align:center;">
+        <div style="font-size:26px;margin-bottom:6px;">🔖</div>
+        <div style="font-size:15.5px;font-weight:700;">Закладок пока нет</div>
+        <div style="font-size:12.5px;color:var(--sub);margin-top:4px;">Отмечайте аяты значком закладки при чтении — они появятся здесь.</div>
+      </div>`;
+    }
+    return bmList.map(({ sObj, aObj }) => `
+      <div class="grouped-card" data-mbm-open="${sObj.n}" data-mbm-ayah="${aObj[0]}" style="padding:14px;margin-bottom:9px;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:700;color:var(--accent);">${sObj.n}. ${escapeHtml(sObj.ru)} · аят ${aObj[0]}</span>
+          <span style="font-size:11px;font-weight:700;color:#D4A84B;">Джуз ${aObj[1]}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(aObj[3])}</div>
+      </div>
+    `).join("");
+  }
   if (state.mushafOrientation === 1) {
     return book.juz.map(j => {
       const startS = book.surahs[j.s - 1];
@@ -1431,6 +1511,7 @@ function bindMushafBodyHandlers(container) {
   const retry = container.querySelector("#retryMushafBtn");
   if (retry) retry.onclick = () => { mushafLoadErr = ""; ensureMushafLoaded(); render(); };
   container.querySelectorAll("[data-msurah]").forEach(el => el.onclick = () => openMushafSurah(Number(el.dataset.msurah), 1));
+  container.querySelectorAll("[data-mbm-open]").forEach(el => el.onclick = () => openMushafSurah(Number(el.dataset.mbmOpen), Number(el.dataset.mbmAyah)));
   container.querySelectorAll("[data-mjuz-open]").forEach(el => el.onclick = () => openMushafSurah(Number(el.dataset.mjuzOpen), Number(el.dataset.mjuzStart)));
   container.querySelectorAll("[data-mjuz-surah]").forEach(el => el.onclick = e => {
     e.stopPropagation();
@@ -1449,7 +1530,12 @@ function render() {
     const completedPrayers = getTodayPrayersSet();
     const prayers = calcPrayers(state.city, state.asrShadow);
     const nowMin = clk.h*60 + clk.min;
-    const next = prayers.find(p => p.totalMin > nowMin) || prayers[0];
+    const nextIdx = prayers.findIndex(p => p.totalMin > nowMin);
+    const next = nextIdx >= 0 ? prayers[nextIdx] : prayers[0];
+    const prevMin = nextIdx > 0 ? prayers[nextIdx - 1].totalMin : (prayers[prayers.length - 1].totalMin - 1440);
+    const nextTargetMin = nextIdx >= 0 ? next.totalMin : (prayers[0].totalMin + 1440);
+    const intervalPct = Math.max(0, Math.min(100, Math.round(((nowMin - prevMin) / Math.max(1, nextTargetMin - prevMin)) * 100)));
+    const sunriseStr = calcPrayers._lastSunrise || "";
     let diffMin = next.totalMin - nowMin; if (diffMin <= 0) diffMin += 1440;
     const cd = diffMin >= 60 ? `через ${Math.floor(diffMin/60)} ч ${diffMin%60} мин` : `через ${diffMin} мин`;
 
@@ -1461,10 +1547,16 @@ function render() {
     root.innerHTML = `
       <div class="eyebrow">${gregStr}${hijriStr}</div>
       <div class="large-title">Сегодня</div>
-      <div class="pill-loc" id="openCityBtn">
-        <span style="color:var(--accent);">📍</span>
-        <span>${state.city.name} · ${state.asrShadow===2?"Ханафи":"Шафии"}</span>
-        <span style="color:var(--sub);font-size:11px;">▾</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <div class="pill-loc" id="openCityBtn" style="margin-bottom:0;">
+          <span style="color:var(--accent);">📍</span>
+          <span>${state.city.name} · ${state.asrShadow===2?"Ханафи":"Шафии"}</span>
+          <span style="color:var(--sub);font-size:11px;">▾</span>
+        </div>
+        <div class="pill-loc" id="openQiblaBtn" style="margin-bottom:0;">
+          <span style="color:#D4A84B;">🧭</span>
+          <span>Кибла</span>
+        </div>
       </div>
       <div class="prayer-hero" style="background:${next.sky};">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
@@ -1475,8 +1567,16 @@ function render() {
           <div class="dots-pill">${prayers.map(p=>`<i class="${completedPrayers.has(p.id)?'done':''}"></i>`).join("")}</div>
         </div>
         <div>
-          <div style="font-size:56px;font-weight:300;line-height:1.05;">${next.time}</div>
-          <div style="font-size:16px;font-weight:600;opacity:0.9;">${cd}</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;">
+            <div>
+              <div style="font-size:54px;font-weight:300;line-height:1.05;">${next.time}</div>
+              <div style="font-size:16px;font-weight:600;opacity:0.9;">${cd}</div>
+            </div>
+            ${sunriseStr ? `<div style="background:rgba(255,255,255,0.16);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:600;white-space:nowrap;margin-bottom:4px;">🌅 Шурук ${sunriseStr}</div>` : ""}
+          </div>
+          <div style="margin-top:10px;height:4px;border-radius:99px;background:rgba(255,255,255,0.22);overflow:hidden;">
+            <div style="width:${intervalPct}%;height:100%;border-radius:99px;background:#32D74B;"></div>
+          </div>
         </div>
       </div>
 
@@ -1493,7 +1593,7 @@ function render() {
       <div id="openShieldTodayBtn" style="margin-top:12px;border-radius:22px;padding:15px 16px;background:linear-gradient(135deg,#0A2E22,#13221D);color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer;border:0.8px solid rgba(255,255,255,0.14);">
         <div style="width:42px;height:42px;border-radius:12px;background:rgba(50,215,75,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛡</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:10px;font-weight:700;color:#D4A84B;letter-spacing:0.04em;">ПОМОЩЬ МУСУЛЬМАНАМ</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:10px;font-weight:700;color:#D4A84B;letter-spacing:0.04em;">ПОМОЩЬ МУСУЛЬМАНАМ</span><span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;background:${isBlockerLocked()?'rgba(50,215,75,0.22)':'rgba(255,255,255,0.14)'};color:${isBlockerLocked()?'#32D74B':'rgba(255,255,255,0.75)'};">${isBlockerLocked()?'Вкл ✓':'Выкл'}</span></div>
           <div style="font-size:16px;font-weight:700;margin-top:1px;">Умный блокировщик</div>
           <div style="font-size:12px;opacity:0.76;">Только нежелательные сайты · YouTube, Telegram и WhatsApp работают</div>
         </div>
@@ -1536,6 +1636,7 @@ function render() {
       </div>
     `;
     document.getElementById("openCityBtn").onclick = openCityModal;
+    document.getElementById("openQiblaBtn").onclick = openQiblaModal;
     document.getElementById("quickPlayBtn").onclick = e => { e.stopPropagation(); playSurah(SURAHS[0], SURAHS.filter(s=>s.isShort)); };
     document.getElementById("goQuranCard").onclick = () => { state.tab = 1; saveAppState(); render(); };
     document.getElementById("goPlannerHeader").onclick = () => { state.tab = 2; saveAppState(); render(); };
@@ -1615,9 +1716,16 @@ function render() {
           return `
             ${juzBreak}
             <div id="ayah-${aNum}" data-mark-ayah="${aNum}" class="grouped-card ayah-card" style="padding:14px;margin-bottom:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;">${s.n}:${aNum}</span>
-                <span style="font-size:11px;font-weight:700;color:#D4A84B;">Джуз ${aJuz}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;">${s.n}:${aNum}</span>
+                  <span style="font-size:11px;font-weight:700;color:#D4A84B;">Джуз ${aJuz}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button data-bm-toggle="${s.n}:${aNum}" title="Закладка" style="border:none;background:transparent;font-size:16px;padding:4px 7px;cursor:pointer;color:${(state.mushafBookmarks||[]).includes(s.n+':'+aNum)?'#D4A84B':'var(--sub)'};">${(state.mushafBookmarks||[]).includes(s.n+':'+aNum)?'★':'☆'}</button>
+                  <button data-ay-copy="${aNum}" title="Копировать аят" style="border:none;background:var(--surface-var);color:var(--text);font-size:11px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;">Копировать</button>
+                  <button data-ay-share="${aNum}" title="Поделиться" style="border:none;background:var(--surface-var);color:var(--text);font-size:11px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;">↗</button>
+                </div>
               </div>
               ${state.mushafDisplayMode !== 2 ? `<div style="font-family:Georgia,'Times New Roman',serif;font-size:${arSize}px;line-height:1.9;text-align:right;direction:rtl;margin-bottom:${state.mushafDisplayMode===0?'10px':'0'};">${escapeHtml(aAr)}</div>` : ""}
               ${state.mushafDisplayMode !== 1 ? `<div style="font-size:${ruSize}px;line-height:1.52;opacity:0.9;">${escapeHtml(aRu)}</div>` : ""}
@@ -1642,6 +1750,53 @@ function render() {
         state.mushafLastAyah = Number(el.dataset.markAyah);
         saveAppState();
       });
+      root.querySelectorAll("[data-bm-toggle]").forEach(btn => btn.onclick = e => {
+        e.stopPropagation();
+        const key = btn.dataset.bmToggle;
+        const set = new Set(state.mushafBookmarks || []);
+        if (set.has(key)) { set.delete(key); btn.textContent = "☆"; btn.style.color = "var(--sub)"; }
+        else { set.add(key); btn.textContent = "★"; btn.style.color = "#D4A84B"; }
+        state.mushafBookmarks = Array.from(set);
+        saveAppState();
+      });
+      const getAyahShareText = num => {
+        const ay = s.a.find(x => x[0] === num);
+        return ay ? `${ay[2]}\n\n${ay[3]}\n\nКоран, ${s.ru} (${s.n}:${num}) · перевод Эльмира Кулиева` : "";
+      };
+      root.querySelectorAll("[data-ay-copy]").forEach(btn => btn.onclick = e => {
+        e.stopPropagation();
+        const text = getAyahShareText(Number(btn.dataset.ayCopy));
+        copyTextCompat(text, () => {
+          btn.textContent = "✓";
+          setTimeout(() => { btn.textContent = "Копировать"; }, 1400);
+        });
+      });
+      root.querySelectorAll("[data-ay-share]").forEach(btn => btn.onclick = e => {
+        e.stopPropagation();
+        const text = getAyahShareText(Number(btn.dataset.ayShare));
+        if (navigator.share) navigator.share({ title: `${s.ru} (${s.n}:${btn.dataset.ayShare})`, text }).catch(() => {});
+        else copyTextCompat(text, () => { btn.textContent = "✓"; setTimeout(() => { btn.textContent = "↗"; }, 1400); });
+      });
+      if (window._mushafScrollTimer) clearTimeout(window._mushafScrollTimer);
+      root.onscroll = () => {
+        if (state.tab !== 1 || state.mushafSurah !== s.n) return;
+        if (window._mushafScrollTimer) clearTimeout(window._mushafScrollTimer);
+        window._mushafScrollTimer = setTimeout(() => {
+          const cards = root.querySelectorAll("[data-mark-ayah]");
+          const topLine = root.getBoundingClientRect().top + 96;
+          for (const card of cards) {
+            if (card.getBoundingClientRect().bottom > topLine) {
+              const ayNum = Number(card.dataset.markAyah);
+              if (ayNum >= 1 && (state.mushafLastSurah !== s.n || state.mushafLastAyah !== ayNum)) {
+                state.mushafLastSurah = s.n;
+                state.mushafLastAyah = ayNum;
+                saveAppState();
+              }
+              break;
+            }
+          }
+        }, 450);
+      };
       const prevBtn = document.getElementById("mPrevSurah");
       if (prevBtn) prevBtn.onclick = () => openMushafSurah(s.n - 1, 1);
       const nextBtn = document.getElementById("mNextSurah");
@@ -1691,9 +1846,10 @@ function render() {
         </div>
 
         <div class="segmented">
-          <button class="${state.mushafOrientation===0?'active':''}" data-mo="0">Суры 1–114</button>
-          <button class="${state.mushafOrientation===1?'active':''}" data-mo="1">Джузы 1–30</button>
-          <button class="${state.mushafOrientation===2?'active':''}" data-mo="2">По названию</button>
+          <button class="${state.mushafOrientation===0?'active':''}" data-mo="0">Суры</button>
+          <button class="${state.mushafOrientation===1?'active':''}" data-mo="1">Джузы</button>
+          <button class="${state.mushafOrientation===2?'active':''}" data-mo="2">Имя</button>
+          <button class="${state.mushafOrientation===3?'active':''}" data-mo="3">Закладки</button>
         </div>
 
         <div id="mushafListContainer">${renderMushafBodyHtml(mushafBookCache)}</div>
@@ -1897,6 +2053,24 @@ function render() {
         </div>
       </div>
 
+      <div class="sec-header"><h3>Свободный тасбих</h3><span>${state.tasbih.count}/${state.tasbih.target}</span></div>
+      <div class="grouped-card" style="padding:14px;">
+        <div class="carousel" style="margin:0 0 10px 0;">
+          ${[["Субханаллах",33],["Альхамдулиллях",33],["Аллаху Акбар",34],["Ля иляха илля-Ллах",100]].map(([lb,tg]) => {
+            const act = state.tasbih.label === lb && state.tasbih.target === tg;
+            return `<button data-tp-lbl="${lb}" data-tp-tgt="${tg}" style="border:0.75px solid var(--border-rim);background:${act?'var(--accent)':'var(--card)'};color:${act?'var(--accent-on)':'var(--text)'};padding:7px 12px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;">${lb} · ${tg}</button>`;
+          }).join("")}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="tasbihTapBtn" style="flex:1;border:none;border-radius:16px;padding:14px 12px;background:var(--accent-soft);color:var(--text);cursor:pointer;text-align:center;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--accent);">${escapeHtml(state.tasbih.label)}</div>
+            <div style="font-size:26px;font-weight:800;margin:2px 0;">${state.tasbih.count} / ${state.tasbih.target}</div>
+            <div style="font-size:11px;color:var(--sub);">${state.tasbih.count >= state.tasbih.target ? "Готово ✓ — нажмите, чтобы начать заново" : "Нажмите для счёта (+1)"}</div>
+          </button>
+          <button id="tasbihResetBtn" title="Сбросить" style="width:44px;height:44px;border-radius:50%;border:none;background:var(--surface-var);color:var(--sub);font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0;">↺</button>
+        </div>
+      </div>
+
       <div class="sec-header"><h3>Достоверные азкары (Коран и Сунна)</h3><span>${adhkarDone}/${AUTHENTIC_ADHKAR.length}</span></div>
       <div class="carousel" style="margin-bottom:10px;">
         ${ADHKAR_PERIODS.map(p => {
@@ -1948,6 +2122,18 @@ function render() {
         }).join("")}
       </div>
     `;
+    root.querySelectorAll("[data-tp-lbl]").forEach(b => b.onclick = () => {
+      state.tasbih = { label: b.dataset.tpLbl, count: 0, target: Number(b.dataset.tpTgt) };
+      saveAppState(); render();
+    });
+    const tTap = document.getElementById("tasbihTapBtn");
+    if (tTap) tTap.onclick = () => {
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch(_) {}
+      state.tasbih.count = state.tasbih.count >= state.tasbih.target ? 0 : state.tasbih.count + 1;
+      saveAppState(); render();
+    };
+    const tRst = document.getElementById("tasbihResetBtn");
+    if (tRst) tRst.onclick = () => { state.tasbih.count = 0; saveAppState(); render(); };
     root.querySelectorAll("[data-af]").forEach(b => b.onclick = () => { state.adhkarFilter = b.dataset.af; render(); });
     root.querySelectorAll("[data-ad-tog]").forEach(el => el.onclick = e => {
       e.stopPropagation();
@@ -2002,7 +2188,7 @@ function render() {
       <img src="icon-192.png" alt="Muslim Daily Planner" style="width:52px;height:52px;border-radius:13px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />
       <div>
         <div style="font-size:17px;font-weight:700;">Muslim Daily Planner</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.2.1 · Приватно и без рекламы</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px;">Версия 1.3.0 · Приватно и без рекламы</div>
       </div>
     </div>
     <div class="sec-header"><h3>🛡 Помощь мусульманам</h3></div>
@@ -2029,11 +2215,25 @@ function render() {
       <div class="hairline" style="margin-left:16px;"></div>
       <div class="row-item"><span style="flex:1;">☁ Аудиозаписи</span><span style="color:var(--sub);">43 суры · HTTPS / Офлайн</span></div>
     </div>
+    <div class="sec-header"><h3>Резервная копия</h3></div>
+    <div class="grouped-card">
+      <div class="row-item" id="webBackupExportBtn">
+        <span style="flex:1;">💾 Экспорт всех данных (JSON)</span>
+        <span style="color:var(--accent);font-weight:600;font-size:13px;">Сохранить</span>
+      </div>
+      <div class="hairline" style="margin-left:16px;"></div>
+      <div class="row-item" id="webBackupImportBtn">
+        <span style="flex:1;">♻ Импорт из файла</span>
+        <span style="color:var(--accent);font-weight:600;font-size:13px;">Выбрать</span>
+      </div>
+      <input type="file" id="webBackupFileInput" accept="application/json,.json" style="display:none;" />
+    </div>
+    <div id="webBackupMsg" style="font-size:12.5px;color:var(--accent);padding:6px 12px 0;min-height:14px;"></div>
     <div class="sec-header"><h3>О платформе</h3></div>
     <div class="grouped-card">
       <div class="row-item"><span style="flex:1;">🔒 Приватность</span><span style="color:var(--sub);">Без аккаунтов и трекеров</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
-      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.2.3 (iOS 14+ · Android · PWA)</span></div>
+      <div class="row-item"><span style="flex:1;">📦 Релиз</span><span style="color:var(--sub);">v1.3.0 (iOS 14+ · Android · PWA)</span></div>
       <div class="hairline" style="margin-left:16px;"></div>
       <div class="row-item" id="toggleDevInfoBtn">
         <span style="flex:1;color:var(--sub);">О разработчике</span>
@@ -2059,6 +2259,49 @@ function render() {
   document.getElementById("thLight").onclick = () => { state.theme = "light"; saveAppState(); render(); };
   document.getElementById("thDark").onclick = () => { state.theme = "dark"; saveAppState(); render(); };
   document.getElementById("openBlockerSettingsBtn").onclick = openBlockerModal;
+  const expBtn = document.getElementById("webBackupExportBtn");
+  const impBtn = document.getElementById("webBackupImportBtn");
+  const impFile = document.getElementById("webBackupFileInput");
+  const bkMsg = document.getElementById("webBackupMsg");
+  if (expBtn) expBtn.onclick = () => {
+    try {
+      const jsonStr = serializeState();
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "muslim-planner-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (bkMsg) bkMsg.textContent = "Копия сохранена (задачи, привычки, намазы, азкары, закладки).";
+    } catch (_) {
+      if (bkMsg) bkMsg.textContent = "Не удалось экспортировать копию.";
+    }
+  };
+  if (impBtn && impFile) {
+    impBtn.onclick = () => impFile.click();
+    impFile.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { if (bkMsg) bkMsg.textContent = "Файл слишком большой (максимум 5 МБ)."; return; }
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result || ""));
+          if (!applyLoadedSnapshot(parsed)) throw new Error("bad");
+          saveAppState();
+          render();
+          const m = document.getElementById("webBackupMsg");
+          if (m) m.textContent = "Данные успешно восстановлены ✓";
+        } catch (_) {
+          if (bkMsg) bkMsg.textContent = "Некорректный файл резервной копии.";
+        }
+      };
+      r.readAsText(file);
+    };
+  }
   document.getElementById("toggleDevInfoBtn").onclick = () => {
     const body = document.getElementById("devInfoBody");
     const ch = document.getElementById("devInfoChevron");
@@ -2279,7 +2522,7 @@ const BLOCKER_WARNINGS = [
     final: true
   }
 ];
-const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=123";
+const BLOCKER_PROFILE_URL = "https://muslim-day-ios.nemio.workers.dev/blocker-ios.mobileconfig?v=130";
 const CURRENT_BLOCKER_VER = 2;
 function isBlockerLocked() {
   if (state.blockerLocked) return true;
@@ -2369,34 +2612,116 @@ function openBlockerModal() {
   }
 }
 
+function openQiblaModal() {
+  const modal = document.getElementById("cityModal");
+  const body = document.getElementById("cityModalBody");
+  const q = calcQibla(state.city);
+  const degRounded = Math.round(q.bearing);
+  const kmRounded = Math.round(q.distKm);
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-size:18px;font-weight:700;">Кибла · ${escapeHtml(state.city.name)}</div>
+      <button id="qCloseBtn" style="border:none;background:var(--surface-var);color:var(--text);padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;">Готово</button>
+    </div>
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:34px;font-weight:800;">${degRounded}° (${q.cardinal})</div>
+      <div style="font-size:13px;color:var(--sub);">${kmRounded} км до Каабы</div>
+    </div>
+    <div style="display:flex;justify-content:center;margin:10px 0 14px;">
+      <svg id="qCompassSvg" width="196" height="196" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--sep)" stroke-width="3" />
+        <text x="100" y="25" text-anchor="middle" fill="#FF453A" font-size="13" font-weight="700">С</text>
+        <g id="qNeedleGroup" transform="rotate(${q.bearing.toFixed(1)} 100 100)">
+          <polygon points="100,26 88,108 100,96 112,108" fill="#D4A84B" />
+        </g>
+        <circle cx="100" cy="100" r="5" fill="var(--sub)" />
+      </svg>
+    </div>
+    <div id="qCompassStatus" style="text-align:center;font-size:12.5px;color:var(--sub);line-height:1.45;margin-bottom:10px;">
+      Север сверху. Направьте верх телефона на <b>${degRounded}° (${q.cardinal})</b> от истинного севера.
+    </div>
+    <button id="qLiveBtn" style="width:100%;padding:11px;border-radius:12px;border:none;background:var(--accent-soft);color:var(--accent);font-size:13.5px;font-weight:700;cursor:pointer;">Включить живой компас (если доступен)</button>
+  `;
+  modal.classList.add("open");
+  let oriHandler = null;
+  const cleanup = () => {
+    if (oriHandler) { window.removeEventListener("deviceorientationabsolute", oriHandler, true); window.removeEventListener("deviceorientation", oriHandler, true); oriHandler = null; }
+  };
+  window._qiblaCleanup = cleanup;
+  document.getElementById("qCloseBtn").onclick = () => { cleanup(); window._qiblaCleanup = null; modal.classList.remove("open"); };
+  const liveBtn = document.getElementById("qLiveBtn");
+  if (liveBtn) liveBtn.onclick = async () => {
+    try {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== "granted") { document.getElementById("qCompassStatus").textContent = "Доступ к компасу отклонён. Используйте азимут " + degRounded + "°."; return; }
+      }
+      cleanup();
+      oriHandler = ev => {
+        const heading = typeof ev.webkitCompassHeading === "number" ? ev.webkitCompassHeading : (ev.absolute && typeof ev.alpha === "number" ? (360 - ev.alpha) % 360 : null);
+        if (heading === null) return;
+        const rel = ((q.bearing - heading) % 360 + 360) % 360;
+        const g = document.getElementById("qNeedleGroup");
+        if (g) g.setAttribute("transform", `rotate(${rel.toFixed(1)} 100 100)`);
+        const st = document.getElementById("qCompassStatus");
+        if (st) st.textContent = (rel <= 6 || rel >= 354) ? "Вы направлены на Киблу ✓" : `Азимут Киблы: ${degRounded}° · осталось ${Math.round(Math.min(rel, 360 - rel))}°`;
+      };
+      window.addEventListener("deviceorientationabsolute", oriHandler, true);
+      window.addEventListener("deviceorientation", oriHandler, true);
+      liveBtn.textContent = "Живой компас активен";
+    } catch (_) {
+      const st = document.getElementById("qCompassStatus");
+      if (st) st.textContent = "На этом устройстве живой компас недоступен. Используйте азимут " + degRounded + "°.";
+    }
+  };
+}
+
 function openCityModal() {
   const modal = document.getElementById("cityModal");
   const body = document.getElementById("cityModalBody");
-  body.innerHTML = `
-    <div style="font-size:18px;font-weight:700;margin-bottom:12px;">Город и мазхаб</div>
-    <div class="segmented">
-      <button class="${state.asrShadow===2?'active':''}" id="mHanafi">Аср: Ханафи</button>
-      <button class="${state.asrShadow===1?'active':''}" id="mShafi">Аср: Шафии</button>
-    </div>
-    ${CITIES.map((c,idx)=>`
+  const renderCityRows = q => {
+    const low = (q || "").trim().toLowerCase();
+    const list = CITIES.map((c, idx) => ({ c, idx })).filter(({ c }) => !low || c.name.toLowerCase().includes(low));
+    if (!list.length) return `<div style="padding:14px 6px;color:var(--sub);font-size:14px;">Город не найден</div>`;
+    return list.map(({ c, idx }) => `
       <div class="row-item" data-cidx="${idx}" style="padding:11px 6px;">
         <span style="flex:1;font-size:16px;">${c.name}</span>
         ${c.name===state.city.name?'<span style="color:var(--accent);font-weight:700;">✓</span>':''}
       </div>
-    `).join("")}
+    `).join("");
+  };
+  body.innerHTML = `
+    <div style="font-size:18px;font-weight:700;margin-bottom:12px;">Город и мазхаб</div>
+    <div class="segmented" style="margin-bottom:10px;">
+      <button class="${state.asrShadow===2?'active':''}" id="mHanafi">Аср: Ханафи</button>
+      <button class="${state.asrShadow===1?'active':''}" id="mShafi">Аср: Шафии</button>
+    </div>
+    <div class="search-box" style="margin:0 0 8px 0;">
+      <span style="color:var(--sub);">🔍</span>
+      <input id="citySearchInput" autocomplete="off" placeholder="Поиск города…" />
+    </div>
+    <div id="cityRowsBox" style="max-height:280px;overflow-y:auto;">${renderCityRows("")}</div>
   `;
   modal.classList.add("open");
+  const bindRows = () => {
+    body.querySelectorAll("[data-cidx]").forEach(el => el.onclick = () => {
+      state.city = CITIES[Number(el.dataset.cidx)];
+      state.lastDateKey = todayKey();
+      saveAppState();
+      modal.classList.remove("open");
+      render();
+    });
+  };
+  bindRows();
   document.getElementById("mHanafi").onclick = () => { state.asrShadow = 2; saveAppState(); modal.classList.remove("open"); render(); };
   document.getElementById("mShafi").onclick = () => { state.asrShadow = 1; saveAppState(); modal.classList.remove("open"); render(); };
-  body.querySelectorAll("[data-cidx]").forEach(el => el.onclick = () => {
-    state.city = CITIES[Number(el.dataset.cidx)];
-    state.lastDateKey = todayKey();
-    saveAppState();
-    modal.classList.remove("open");
-    render();
-  });
+  const sIn = document.getElementById("citySearchInput");
+  if (sIn) sIn.oninput = e => {
+    document.getElementById("cityRowsBox").innerHTML = renderCityRows(e.target.value);
+    bindRows();
+  };
 }
-document.getElementById("cityModal").onclick = e => { if (e.target.id==="cityModal") e.target.classList.remove("open"); };
+document.getElementById("cityModal").onclick = e => { if (e.target.id==="cityModal") { if (window._qiblaCleanup) { window._qiblaCleanup(); window._qiblaCleanup = null; } e.target.classList.remove("open"); } };
 
 document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => { state.tab = Number(btn.dataset.tab); saveAppState(); render(); });
 document.getElementById("quickThemeBtn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveAppState(); render(); };
@@ -2409,7 +2734,7 @@ const closeFullPlayer = () => document.getElementById("fullPlayer").classList.re
 document.getElementById("fpClose").onclick = closeFullPlayer;
 document.getElementById("fpMinBtn").onclick = closeFullPlayer;
 document.getElementById("fpStopBtn").onclick = stopAndClosePlayer;
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeFullPlayer(); document.getElementById("cityModal").classList.remove("open"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeFullPlayer(); if (window._qiblaCleanup) { window._qiblaCleanup(); window._qiblaCleanup = null; } document.getElementById("cityModal").classList.remove("open"); } });
 (function bindSwipeDownPlayer() {
   const fp = document.getElementById("fullPlayer");
   let startY = null;
@@ -2451,7 +2776,7 @@ updateClock();
 setInterval(updateClock, 15000);
 render();
 
-const APP_WEB_BUILD = 23;
+const APP_WEB_BUILD = 24;
 (function initAutoUpdate() {
   let swReg = null;
   let lastCheckMs = 0;
