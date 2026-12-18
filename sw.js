@@ -1,4 +1,4 @@
-const CACHE_NAME = "muslim-planner-v24";
+const CACHE_NAME = "muslim-planner-v25";
 const STATE_CACHE_NAME = "mdp-durable-state-v1";
 const APP_SHELL = [
   "./",
